@@ -27,11 +27,11 @@ echo   uv pip install --python .venv torch --index-url https://download.pytorch.
 echo   uv pip install --python .venv -r requirements.txt
 exit /b 1
 :have_python
-"%PY%" -c "import waitress" >nul 2>&1
-if not errorlevel 1 goto have_waitress
-echo Installing waitress...
-uv pip install --python "%PY%" "waitress>=3.0" >nul 2>&1 || "%PY%" -m pip install "waitress>=3.0" || exit /b 1
-:have_waitress
+"%PY%" -c "import flask, waitress" >nul 2>&1
+if not errorlevel 1 goto have_server_deps
+echo Installing flask and waitress...
+uv pip install --python "%PY%" "flask>=3.1" "waitress>=3.0" >nul 2>&1 || "%PY%" -m pip install "flask>=3.1" "waitress>=3.0" || exit /b 1
+:have_server_deps
 
 rem ---- Frontend build ------------------------------------------------------------------
 where npm >nul 2>&1
