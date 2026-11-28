@@ -90,6 +90,8 @@ echo   Local:    http://127.0.0.1:%PORT%/
 if defined URL echo   Tailnet:  %URL%
 echo   Stop the server with Ctrl+C. "deploy.bat stop" removes the Tailscale proxies.
 echo.
+echo Starting the server; this can take a minute on a cold start.
+echo The links work once "Tagatrend on ..." appears below.
 "%PY%" server\app.py --prod %HOSTS% --port %PORT%
 exit /b %errorlevel%
 
