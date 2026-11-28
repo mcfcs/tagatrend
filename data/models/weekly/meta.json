@@ -65,18 +65,19 @@
  ],
  "train_origins": 2899,
  "val_origins": 734,
- "xgb_best_iteration": 220,
+ "xgb_best_iteration": 103,
  "timesfm": true,
  "ensemble_weights": {
-  "XGBoost": 0.30672230821280494,
-  "MLP": 0.32828792455424616,
-  "TimesFM": 0.3649897672329489
+  "XGBoost": 0.2969718542879824,
+  "MLP": 0.3388284207875057,
+  "TimesFM": 0.364199724924512
  },
  "val_mae_index": {
-  "XGBoost": 2.1498119831085205,
-  "MLP": 2.078000783920288,
+  "XGBoost": 2.1824533939361572,
+  "MLP": 2.043208599090576,
   "TimesFM": 1.9707558155059814
  },
- "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
- "seconds": 190.1
+ "band_factor": 1.15,
+ "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+ "seconds": 276.3
 }

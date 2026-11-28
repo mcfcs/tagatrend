@@ -16,10 +16,12 @@ tagatrend/series.py ── stitch ──▶ data/processed/<term>_{monthly,weekl
    │
    └─▶ tagatrend/features.py   leakage-free windows (scaled by the peak so far)
           │
-          ├─ baselines            Naive, Mean of last 7, Drift
+          ├─ baselines            Naive, Mean of last 7, Drift, Decay curve, Theta
+          ├─ Analog k-NN (GPU)    copy what the most similar moments of other terms did next
           ├─ GlobalXGB  (GPU)     quantile gradient boosting, all terms pooled
           ├─ GlobalMLP  (GPU)     quantile MLP, 5-seed ensemble
           ├─ TimesFM 2.5 (GPU)    pretrained zero-shot forecaster
+          ├─ Chronos-2 (GPU)      a second pretrained zero-shot forecaster, for comparison
           └─ Ensemble             weighted by validation error on the training terms
                  │
                  ▼
@@ -142,8 +144,12 @@ Zeros right after steady nonzero days (28-day rule, floor 5 points) are masked a
 | Drift | Extend the last two weeks' log-slope, capped | CPU |
 | XGBoost | One gradient-boosted model for every horizon (the horizon is a feature), trained with quantile loss at 0.1, 0.5 and 0.9 on all terms pooled | GPU (`device="cuda"`, verified after training) |
 | MLP | Two hidden layers of 64, GELU, dropout and input noise, one pinball-loss output per horizon and quantile; the median of 5 seeds | GPU (PyTorch, CUDA 13) |
+| Decay curve | A power-law decay from the window's peak, fitted in log space and anchored on the last three values; the last value until the peak is three periods old | CPU |
+| Theta | The Theta method (exponential smoothing plus half the linear trend), the M3 competition's winner, in log space | CPU |
+| Analog (k-NN) | The 50 most similar windows among the training terms; q10/q50/q90 of what followed them, applied to the last value | GPU |
 | TimesFM 2.5 | Google's 200M-parameter pretrained forecaster (Apache-2.0 weights), zero-shot: it never trains on these terms | GPU |
-| Ensemble | XGBoost, MLP and TimesFM quantiles, weighted by 1 / MAE² on the training terms' validation rows | |
+| Chronos-2 | Amazon's pretrained forecaster (Apache-2.0), zero-shot, default settings | GPU |
+| Ensemble | XGBoost, MLP and TimesFM quantiles, weighted by 1 / MAE² on the training terms' validation rows; the band is then widened by a cross-conformal factor (below) | |
 
 Both learned models train **in log space** (`log1p(100 * x)`). Spikes are multiplicative, and a quantile survives any monotone transform, so the back-transformed median is still the median. Quantiles are sorted so they never cross.
 
@@ -159,6 +165,10 @@ Both learned models train **in log space** (`log1p(100 * x)`). Spikes are multip
 
 **What is scored.** Every origin where the window or the future reaches 10% of the peak so far. That excludes the long dead tails where repeating zero looks perfect; the notebooks' 0.000 Pabebe baseline came from exactly such a tail.
 
+**Calibrated bands.** The ensemble's q10-q90 band is stretched around its median (in log space) by one factor per fold. The factor is the one that gives 80% coverage on every *other* group's held-out forecasts (cross-conformal). Validation rows inside the training terms are mostly quiet tails and asked for no widening, which left daily coverage at 69%; the other terms' held-out forecasts ask for about 1.1 to 1.2. Production uses the median fold factor (`band_factor` in `meta.json`).
+
+**Uncertainty.** Every skill figure comes with a 95% interval from resampling whole terms with replacement (wave siblings together, 2,000 draws). With 14-16 terms the score depends a lot on which terms happen to be in the library, and the interval says how much. Pairs of models are compared the same way, plus the number of terms on which each wins.
+
 **Metrics.**
 
 - **MAE in index points**, on the term's own 0-100 scale, which is the unit the notebooks report. Errors are also kept in points of the peak so far, but that unit over-weights early origins where the scale is still tiny, so it is not used for skill.
@@ -171,43 +181,79 @@ Both learned models train **in log space** (`log1p(100 * x)`). Spikes are multip
 <!-- results:start -->
 **Weekly, 12 weeks ahead**: 3,633 forecast dates across 16 terms (AlDub, Budol, Charot, Dasurv, Forda, Jejemon, Lodi, Marites, Naol, Pabebe Girls, Pak Ganern, Petmalu, Sana All, Trentahin, Werpa, What Haffen Vella).
 
-| Model | MAE (index points) | Skill vs last value | Rise | Peak | Decay | 80% band coverage |
-|---|---:|---:|---:|---:|---:|---:|
-| Ensemble | 6.75 | +17% | +8% | +47% | +20% | 73% |
-| TimesFM | 6.73 | +17% | +7% | +52% | +20% | 78% |
-| XGBoost | 7.54 | +8% | +2% | +31% | +7% | 73% |
-| MLP | 6.92 | +15% | +6% | +43% | +18% | 79% |
-| Mean of last 7 | 8.51 | -4% | -4% | +47% | -18% | — |
-| Drift | 9.32 | -14% | -6% | +27% | -34% | — |
-| Naive | 8.16 | baseline | — | — | — | — |
+| Model | MAE (index points) | Skill vs last value | 95% interval | Terms beating last value | Rise | Peak | Decay | 80% band coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ensemble | 6.71 | +18% | +14 to +23 | 15 of 16 | +8% | +48% | +20% | 80% |
+| TimesFM | 6.73 | +17% | +12 to +24 | 16 of 16 | +7% | +52% | +20% | 78% |
+| Chronos-2 | 7.94 | +3% | -10 to +12 | 10 of 16 | -7% | -2% | +14% | 83% |
+| XGBoost | 7.38 | +10% | +5 to +16 | 13 of 16 | +2% | +37% | +10% | 74% |
+| MLP | 6.94 | +15% | +9 to +21 | 15 of 16 | +6% | +41% | +18% | 79% |
+| Analog (k-NN) | 7.34 | +10% | +4 to +18 | 14 of 16 | +3% | +44% | +9% | 70% |
+| Theta | 10.88 | -33% | -58 to -19 | 1 of 16 | -24% | -72% | -34% | — |
+| Decay curve | 7.70 | +6% | +3 to +8 | 15 of 16 | +2% | +0% | +11% | — |
+| Mean of last 7 | 8.51 | -4% | -12 to +3 | 4 of 16 | -4% | +47% | -18% | — |
+| Drift | 9.32 | -14% | -24 to -6 | 3 of 16 | -6% | +27% | -34% | — |
+| Naive | 8.16 | baseline | — | — | — | — | — | — |
+
+| Comparison | Skill gap | 95% interval | Terms where the first wins |
+|---|---:|---:|---:|
+| Ensemble vs TimesFM | +0.2 pts | -2.9 to +3.7 | 6 of 16 |
+| Ensemble vs Chronos-2 | +15.1 pts | +5.2 to +29.0 | 12 of 16 |
+| TimesFM vs Chronos-2 | +14.8 pts | +5.3 to +28.6 | 12 of 16 |
+| Ensemble vs Analog (k-NN) | +7.7 pts | +4.1 to +11.2 | 12 of 16 |
+| Ensemble vs Decay curve | +12.2 pts | +8.5 to +17.0 | 14 of 16 |
+| XGBoost vs MLP | -5.4 pts | -7.8 to -2.0 | 6 of 16 |
 
 Mean ensemble weights across folds: XGBoost 0.31, MLP 0.33, TimesFM 0.36.
 
 **Daily, 28 days ahead**: 3,079 forecast dates across 14 terms (AlDub, Budol, Forda, Fox Silica, Jejemon, Lodi, Marites, Never Grow Old, Pabebe Girls, Pak Ganern, Petmalu, Sana All, Trentahin, Werpa).
 
-| Model | MAE (index points) | Skill vs last value | Rise | Peak | Decay | 80% band coverage |
-|---|---:|---:|---:|---:|---:|---:|
-| Ensemble | 8.65 | +15% | +1% | +44% | +13% | 72% |
-| TimesFM | 8.81 | +13% | -7% | +58% | +10% | 76% |
-| XGBoost | 9.62 | +5% | -2% | +22% | +3% | 57% |
-| MLP | 10.14 | -0% | -11% | +22% | -0% | 69% |
-| Mean of last 7 | 10.27 | -1% | +2% | -9% | -1% | — |
-| Drift | 15.83 | -56% | -46% | -150% | -20% | — |
-| Naive | 10.12 | baseline | — | — | — | — |
+| Model | MAE (index points) | Skill vs last value | 95% interval | Terms beating last value | Rise | Peak | Decay | 80% band coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ensemble | 8.88 | +12% | +2 to +22 | 11 of 14 | -1% | +42% | +10% | 80% |
+| TimesFM | 8.81 | +13% | +7 to +19 | 13 of 14 | -7% | +58% | +10% | 76% |
+| Chronos-2 | 11.23 | -11% | -30 to +7 | 6 of 14 | -16% | -10% | -7% | 78% |
+| XGBoost | 10.15 | -0% | -14 to +11 | 8 of 14 | -7% | +22% | -5% | 67% |
+| MLP | 10.12 | +0% | -13 to +12 | 6 of 14 | -11% | +21% | +0% | 67% |
+| Analog (k-NN) | 10.08 | +0% | -12 to +10 | 8 of 14 | -8% | +18% | -0% | 70% |
+| Theta | 15.43 | -52% | -92 to -18 | 1 of 14 | -34% | -168% | -12% | — |
+| Decay curve | 9.71 | +4% | +0 to +8 | 10 of 14 | -8% | +18% | +9% | — |
+| Mean of last 7 | 10.27 | -1% | -9 to +6 | 5 of 14 | +2% | -9% | -1% | — |
+| Drift | 15.83 | -56% | -68 to -41 | 1 of 14 | -46% | -150% | -20% | — |
+| Naive | 10.12 | baseline | — | — | — | — | — | — |
 
-Mean ensemble weights across folds: XGBoost 0.32, MLP 0.32, TimesFM 0.37.
+| Comparison | Skill gap | 95% interval | Terms where the first wins |
+|---|---:|---:|---:|
+| Ensemble vs TimesFM | -0.7 pts | -6.4 to +4.8 | 5 of 14 |
+| Ensemble vs Chronos-2 | +23.2 pts | +4.0 to +42.6 | 9 of 14 |
+| TimesFM vs Chronos-2 | +23.9 pts | +7.8 to +41.3 | 10 of 14 |
+| Ensemble vs Analog (k-NN) | +11.9 pts | +2.3 to +23.3 | 11 of 14 |
+| Ensemble vs Decay curve | +8.2 pts | +0.1 to +15.0 | 10 of 14 |
+| XGBoost vs MLP | -0.3 pts | -14.9 to +12.6 | 7 of 14 |
 
-Rise, Peak and Decay are skill against the last value in that phase. Regenerated by `scripts/train_models.py`.
+Mean ensemble weights across folds: XGBoost 0.35, MLP 0.30, TimesFM 0.35.
+
+Rise, Peak and Decay are skill against the last value in that phase. The 95% interval resamples whole terms (wave siblings together), so it shows how much the score depends on which terms happen to be in the library. The ensemble's band is widened on the training terms' validation rows to aim at 80% coverage. Regenerated by `scripts/train_models.py`.
 <!-- results:end -->
 
 ### What the results mean
 
-- **Nobody forecasts the explosion.** In the rise phase, before a term peaks, every model at best roughly matches repeating the last value (−11% to +8%). Search data alone cannot see a spike coming; that is the gap the next phase targets (section 6).
-- **Once a term has peaked, its decay is predictable.** Peak and decay are where the models earn their skill: +22% to +58% at the peak and up to +20% in the decay. That is lifecycle knowledge pooled across terms.
-- **More lifecycles, better learned models.** With 6 terms, daily XGBoost lost to the last value by 19% and the ensemble gained 10%. With 14 clean daily terms, XGBoost gains 5% and the ensemble 15%. Adding terms is the cheapest way to improve the learned models; TimesFM, which never trains on them, carries the most weight until then.
-- **Check the data before trusting a score.** An intermediate run scored the daily ensemble at +32%. Four daily series in it were single isolated days (below Google's daily threshold), and those fake spikes made the last value look bad. With them removed (section 1, below-threshold series), +15% is the honest number.
-- **Weekly is easier.** Weekly errors are lower (about 6.8 against 8.7 points) with similar skill, because weekly rows average out Google's daily sampling noise.
+- **Nobody forecasts the explosion.** In the rise phase, before a term peaks, no model does much better than repeating the last value (daily −16% to +2%, weekly −7% to +8%; Drift and Theta are far worse). Search data alone cannot see a spike coming; that is the gap the next phase targets (section 6).
+- **Once a term has peaked, its decay is predictable.** Peak and decay are where the models earn their skill: up to +58% at the peak and +20% in the decay.
+- **The trained models add nothing measurable over zero-shot TimesFM.** The ensemble and TimesFM are within a point of each other at both resolutions, the interval on the gap straddles zero (daily −6 to +5 points, weekly −3 to +4), and the ensemble wins on only 5 of 14 daily and 6 of 16 weekly terms. On daily data XGBoost and the MLP alone are no better than the last value (intervals about −14% to +12%). With this many terms, a pretrained model is the honest default; the learned models are worth keeping as the thing more terms should improve.
+- **Not every pretrained model works.** Chronos-2, used the same way, is clearly worse than TimesFM (by about 15 points weekly and 23 daily, both intervals clear of zero) and does not beat the last value. "Use a foundation model" is not enough; the choice of model matters as much as anything trained here.
+- **A two-parameter decay curve gets a third of the way.** The power-law decay curve beats the last value on 15 of 16 weekly terms (+6%, interval +3 to +8) with nothing learned. The ensemble beats it by 12 points weekly and 8 daily, so the models know more than "it decays like a power law", mostly around the peak.
+- **The learned models know more than "copy a similar trend".** The analog forecaster (+10% weekly, 0% daily) is beaten by the ensemble by 8 and 12 points, both intervals clear of zero.
+- **Classical trend extrapolation fails.** Theta (−33% weekly, −52% daily) and Drift extend the recent slope, which is exactly wrong just after a spike.
+- **The daily learned models are fragile.** The same code scored daily XGBoost at +5% in an earlier environment and 0% now; TimesFM gave identical numbers in both. Both XGBoost figures sit inside its interval, which is the point: with 14 daily terms, single runs of the learned models should not be over-read.
+- **Calibrated bands hold.** After the cross-conformal widening the ensemble's 80% band covers 80% daily and 80% weekly overall, but only 69% (daily) and 74% (weekly) in the rise phase, where the future is least like the past.
+- **Check the data before trusting a score.** An intermediate run scored the daily ensemble at +32%. Four daily series in it were single isolated days (below Google's daily threshold), and those fake spikes made the last value look bad. With them removed (section 1, below-threshold series), the numbers above are the honest ones.
+- **Weekly is easier.** Weekly errors are lower (about 6.7 against 8.9 points) with similar skill, because weekly rows average out Google's daily sampling noise.
 - **Differences under about 6 points are within Google's own noise** between pull days. Averaging more pulls per window (rerun the build on different days) lowers it.
+
+### A search term is not a trend
+
+A search term counts every reason anyone typed it. Related queries for the later waves show three terms whose second peaks are something else: Lodi's 2022-2024 plateau (55-63, against its 2017 peak of 100) is mostly "lodi 646 casino login ph"; Forda's 2026 rebound to about 60 is "Forda Ferson", a person; and Budol's late-2023 wave is the actress Herlene Budol. Marites before 2021 is likely the given name. Real second waves of the slang itself are smaller: Naol keeps returning to 20-30% of its peak. Any "phase now" or resurgence reading needs this check before it is trusted.
 
 ## 4. The website
 
