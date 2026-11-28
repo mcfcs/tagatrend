@@ -102,3 +102,17 @@ def test_build_board_ranks_and_counts():
     assert [t["slug"] for t in board["tickers"]] == ["a", "b"]
     assert board["counts"]["Halted"] == 1 and board["tickers"][0]["drifted"]
     assert board["as_of"] == "2026-10-30" and len(board["dates"]) == 30
+
+
+def test_targets_skip_halted_and_dead_tickers():
+    class Fake:
+        def forecast(self, series, freq):
+            q = np.full(28, 5.0)
+            return {"dates": [f"d{i}" for i in range(28)], "models": {"Ensemble": [q - 1, q, q + 1]}}
+
+    rows = [{"slug": "live", "status": "Steady", "price": 12.0},
+            {"slug": "dead", "status": "Sliding", "price": 0.01},  # crashed to zero: no target
+            {"slug": "quiet", "status": "Halted", "price": 0.2}]
+    out = market.targets({"live": None}, rows, Fake(), log=lambda m: None)
+    assert list(out) == ["live"]
+    assert out["live"]["target"] == 5.0 and out["live"]["low"] == 4.0 and out["live"]["high"] == 6.0

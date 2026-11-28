@@ -201,7 +201,7 @@ def round_change(change):
 def targets(frame, rows, forecaster, log=print):
     out = {}
     for row in rows:
-        if row["status"] == "Halted" or row["high_90d"] < 1:
+        if row["status"] == "Halted" or row["price"] < 1:  # Too quiet now: zeros read as dropouts.
             continue
         try:
             result = forecaster.forecast(frame[row["slug"]], "daily")

@@ -54,7 +54,7 @@ function Composite({ board }: { board: Board }) {
     <Card title="Tagatrend composite" aside={<span className="text-small text-muted">Equal-weight, 100 on {formatDay(board.composite[0]?.[0])}</span>}>
       <TimeChart
         label={`Composite of every trading ticker over 90 days, from ${formatNumber(first, 0)} to ${formatNumber(last, 0)}`}
-        height={220}
+        height={300}
         lines={[{ id: 'composite', label: 'Composite', points, color: '#0038a8' }]}
       />
       <p className="mt-3 text-small text-muted">
@@ -174,8 +174,8 @@ export function BoardTable({ rows, selected, select }: { rows: Ticker[]; selecte
             <th className="px-3 py-2.5 text-right font-normal">7 days</th>
             <th className="px-3 py-2.5 text-right font-normal">30 days</th>
             <th className="px-3 py-2.5 font-normal">90 days</th>
-            <th className="px-3 py-2.5 text-right font-normal">Off high</th>
-            <th className="px-3 py-2.5 text-right font-normal">4-week target</th>
+            <th className="whitespace-nowrap px-3 py-2.5 text-right font-normal">Off high</th>
+            <th className="whitespace-nowrap px-3 py-2.5 text-right font-normal">4-week target</th>
             <th className="px-4 py-2.5 font-normal">Status</th>
           </tr>
         </thead>
@@ -349,21 +349,19 @@ export function Market() {
             <Movers board={board} select={select} />
           </div>
           <div className="mt-6">{selected ? <Detail t={selected} asOf={board.as_of} /> : null}</div>
-          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_384px]">
-            <section className="min-w-0">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-section font-semibold text-ink">Board</h2>
-                <div className="flex flex-wrap gap-2">
-                  <Segmented label="Show" value={show} onChange={(v) => update('show', v, 'all')} options={[{ value: 'all', label: 'All' }, { value: 'trading', label: 'Trading' }, { value: 'halted', label: 'Halted' }]} />
-                  <Segmented label="Sort by" value={sort} onChange={(v) => update('sort', v, 'price')} options={[{ value: 'price', label: 'Price' }, { value: 'move', label: '7-day move' }, { value: 'name', label: 'Ticker' }]} />
-                </div>
+          <section className="mt-6 min-w-0">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-section font-semibold text-ink">Board</h2>
+              <div className="flex flex-wrap gap-2">
+                <Segmented label="Show" value={show} onChange={(v) => update('show', v, 'all')} options={[{ value: 'all', label: 'All' }, { value: 'trading', label: 'Trading' }, { value: 'halted', label: 'Halted' }]} />
+                <Segmented label="Sort by" value={sort} onChange={(v) => update('sort', v, 'price')} options={[{ value: 'price', label: 'Price' }, { value: 'move', label: '7-day move' }, { value: 'name', label: 'Ticker' }]} />
               </div>
-              <BoardTable rows={rows} selected={selected?.slug ?? null} select={select} />
-            </section>
-            <div className="flex min-w-0 flex-col gap-6">
-              <Attention board={board} select={select} />
-              <Ipo board={board} />
             </div>
+            <BoardTable rows={rows} selected={selected?.slug ?? null} select={select} />
+          </section>
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <Attention board={board} select={select} />
+            <Ipo board={board} />
           </div>
           <Card className="mt-6" title="How to read the market">
             <ul className="grid max-w-[980px] gap-x-8 gap-y-2 text-body text-muted md:grid-cols-2">
