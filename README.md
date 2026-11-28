@@ -2,7 +2,7 @@
 
 How Filipino viral terms rise, peak and fade in Google searches, and how well their next weeks can be forecast.
 
-- **Dashboard.** The four set trends (Sana All, Pabebe Girls, Never Grow Old, Fox Silica), a library of Filipino viral terms, live search for any new term, and a forecast replay for each term.
+- **Dashboard.** The four set trends (Sana All, Pabebe Girls, Never Grow Old, Fox Silica), a library of 44 Filipino viral terms, a market page that treats every term as a stock (shared-scale prices, candles, four-week targets), live search for any new term, and a forecast replay for each term.
 - **Pipeline.** Stitched daily and weekly Google Trends series for the Philippines, lifecycle measures (rise, half-life, fade, phase), and GPU forecasters scored on terms they never trained on.
 - **Notebooks.** `google_trends.ipynb` (peaks and the weeks around them), `google_trends_ml.ipynb` (per-term model comparison) and `google_trends_forecasting.ipynb` (shared lifecycles, decay fits, the leave-one-term-out backtest and SHAP).
 
@@ -25,11 +25,22 @@ The processed data and trained models are committed, so the site works on a fres
 
 ```bash
 .venv/Scripts/python scripts/build_dataset.py   # pull and stitch (Google rate-limits; cached pulls are reused)
+.venv/Scripts/python scripts/check_meaning.py   # related searches per term (the meaning check)
+.venv/Scripts/python scripts/refresh_market.py  # the market board (add --league to redo the league table)
 .venv/Scripts/python scripts/train_models.py    # backtest and train on the GPU
 .venv/Scripts/python scripts/make_forecasting_notebook.py
 ```
 
 For frontend work, run `npm run dev` in `web/` (Vite on port 5173, proxying `/api` to Flask on 5000).
+
+## Test it
+
+```bash
+.venv/Scripts/python -m pytest   # pipeline, market, meaning check, API (no Google, no GPU)
+cd web && npm test               # market helpers and the market page
+```
+
+Both suites must pass before a commit; see [RULES.md](RULES.md).
 
 ## Deploy on your tailnet
 

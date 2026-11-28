@@ -14,6 +14,9 @@ tagatrend/series.py ── stitch ──▶ data/processed/<term>_{monthly,weekl
    │
    ├─▶ tagatrend/analysis.py   peak, before/peak/after weeks, rise, half-life, phase
    │
+   ├─▶ tagatrend/related.py    meaning check: related searches at the peak and later waves
+   ├─▶ tagatrend/market.py     shared-scale prices (anchored batches), candles, the board
+   │
    └─▶ tagatrend/features.py   leakage-free windows (scaled by the peak so far)
           │
           ├─ baselines            Naive, Mean of last 7, Drift, Decay curve, Theta
@@ -37,7 +40,8 @@ server/app.py (Flask API) ──▶ web/ (React + Tailwind dashboard)
 | Folder | What lives there |
 |---|---|
 | `tagatrend/` | The pipeline as a package: fetch, stitch, analysis, features, models, evaluation, the website's service layer |
-| `scripts/` | `build_dataset.py` pulls and stitches every term; `train_models.py` backtests and trains |
+| `scripts/` | `build_dataset.py` pulls and stitches every term; `check_meaning.py` runs the meaning check; `refresh_market.py` updates the market; `train_models.py` backtests and trains |
+| `tests/`, `web/src/**/*.test.ts(x)` | Python and frontend tests |
 | `server/` | Flask API, which also serves the built React app |
 | `web/` | The dashboard (React, Vite, Tailwind CSS) |
 | `data/processed/` | Stitched series and regional snapshots (committed) |
@@ -58,17 +62,19 @@ Google Trends does not return search counts. Each request returns a 0-100 index 
 
 ### The trend library
 
-Eighteen terms: the four set trends from the notebooks, plus fourteen Filipino viral terms chosen for clear lifecycles across 2010-2025. They are listed in `tagatrend/catalog.py`.
+Forty-four terms, listed in `tagatrend/catalog.py`. Each has a market ticker and a kind: slang, meme, fad (a product or hobby craze) or news.
 
 | Group | Terms |
 |---|---|
 | Set trends | Sana All, Pabebe Girls, Never Grow Old, Fox Silica |
-| 2010-2016 | Jejemon, AlDub, Pak Ganern, Charot (the evergreen control) |
-| 2017 reversal wave | Lodi, Petmalu, Werpa |
-| 2020-2023 | Naol, Budol, Marites, Forda, Dasurv |
-| 2025 | What Haffen Vella, Trentahin |
+| 2010-2016 | Jejemon, AlDub, Pak Ganern, Charot (the evergreen control), Hugot, Edi Wow |
+| 2017-2018 reversal wave | Lodi, Petmalu, Werpa, Omsim, Sakalam, Lods |
+| 2017-2019 slang | Walwal, Mema, Shookt, Mumshie, Awit |
+| 2020-2023 slang | Naol, Sanaol, Ghorl, Budol, Marites, Accla, Lutang, Forda, Yarn, Ditetch, Dasurv |
+| 2020-2022 fads and news | Plantita, Dalgona, Ube Cheese Pandesal, Sushi Bake, Ayuda, Online Sabong, Kakampink |
+| 2025-2026 | What Haffen Vella, Trentahin, and three live listings found rising in November 2026: Esmiringhoy, Peemak, Badap |
 
-Each term is searched as typed, in the Philippines (`geo=PH`). Like the notebooks, these are search terms, not confirmed origins of a trend.
+The 26 terms added on 2026-11-29 deliberately include fizzles (lockdown food fads, one-season slang) and meaning tests: Awit is also the word for "song", Yarn is also knitting yarn, and Dalgona was whipped coffee in 2020 and Squid Game's candy in 2021. Each term is searched as typed, in the Philippines (`geo=PH`). Like the notebooks, these are search terms, not confirmed origins of a trend. The data runs to 27 November 2026.
 
 ### Building a term (`tagatrend/series.py`)
 
@@ -255,7 +261,39 @@ Rise, Peak and Decay are skill against the last value in that phase. The 95% int
 
 A search term counts every reason anyone typed it. Related queries for the later waves show three terms whose second peaks are something else: Lodi's 2022-2024 plateau (55-63, against its 2017 peak of 100) is mostly "lodi 646 casino login ph"; Forda's 2026 rebound to about 60 is "Forda Ferson", a person; and Budol's late-2023 wave is the actress Herlene Budol. Marites before 2021 is likely the given name. Real second waves of the slang itself are smaller: Naol keeps returning to 20-30% of its peak. Any "phase now" or resurgence reading needs this check before it is trusted.
 
-## 4. The website
+### The meaning check (`tagatrend/related.py`)
+
+The check above is now automatic. For every term, `scripts/check_meaning.py` pulls Google's related searches for three kinds of window: all time, the main peak (two months either side), and up to three later waves (the monthly resurgences more than six months after the peak). Each window's searches are reduced to words, dropping the term itself and filler such as "meaning" and "tagalog". Each later wave is then compared with the peak by word overlap (Jaccard). A wave sharing under 15% of the peak's words is flagged as **drift**: its searches were for something else that shares the name. The term page shows every window's top searches under "What people searched". The library and the market mark drifted terms with ⚑.
+
+The check is deliberately simple and explainable. It flags; it does not remove. A drifted term's series still counts both meanings, because Google Trends cannot separate them.
+
+### Finding new terms (`tagatrend/discover.py`)
+
+A new slang word shows up as "<word> meaning" or "<word> in tagalog" days before it stands out on its own. The scan asks for Google's *rising* related searches for "meaning", "tagalog", "ibig sabihin" and "slang" over the last 90 and 7 days. It strips the lookup wording and drops anything already listed. On 2026-11-29 it surfaced Esmiringhoy, Peemak and Badap, which were added as live listings. Most hits are ordinary English words in the news ("haze", "platonic"), so a hit is a lead for the meaning check, not a trend yet.
+
+## 4. The trend market (`tagatrend/market.py`)
+
+The market page treats every term as a stock. Its "price" is the term's search interest, so prices go up and down like a ticker board.
+
+**One scale.** Google scales every request to its own 0-100, so two terms are comparable only inside one request (at most five terms). The market pulls the terms four at a time, with one anchor term (Marites, which has steady daily volume) in every batch. Each batch is then rescaled so its anchor matches the first batch's. After that, every price is on one scale: 100 is the busiest 7 days of any listed term in the window.
+
+**Prices and moves.**
+
+| Field | Meaning |
+|---|---|
+| Price | Trailing 7-day mean of daily interest (one day is too noisy to trade on) |
+| 1, 7 and 30 days | Change in percent; from a base under 0.5 it is shown in points instead, so 0.1 to 0.4 is not a "300% rally" |
+| Candles | One per week from the daily values: Monday's open, Sunday's close, and the week's high and low as the wick |
+| Status | Rallying (7-day move of +25% or more), Sliding (-25% or less), Steady, or Halted (90-day high under 0.5: below Google's reporting threshold) |
+| 4-week target | The production daily ensemble (XGBoost, MLP, TimesFM) run on the 90-day series. The target is the mean of the forecast's last 7 days, with its 80% range. Only tickers trading at 1 or more get one: on a dead ticker the model reads the trailing zeros as dropouts |
+| Composite | The sum of every trading ticker's price, indexed to 100 on the first day |
+| All-time attention | Each term's share of the area under the whole-history monthly curves, on one scale (a market cap of sorts) |
+
+**League table.** The whole history (monthly, 2004 on) is pulled the same way with Sana All as the anchor. Terms that peak under 3 next to it would round to zero, so they are measured again beside a mid-sized second anchor and converted back.
+
+**Not real time.** Google publishes daily values a day or two late. `scripts/refresh_market.py` makes about 20 requests (the live board, the discovery scan, the targets) and writes `data/processed/market/board.json`. In production (`server/app.py --prod`, as `deploy.bat` runs it) the server does the same in a background thread whenever the board is more than 20 hours old.
+
+## 5. The website
 
 **Flask API (`server/app.py`).**
 
@@ -266,14 +304,17 @@ A search term counts every reason anyone typed it. Related queries for the later
 | `GET /api/trends/<slug>/replay/<freq>` | Out-of-fold forecasts every 7 days (or 2 weeks), for the replay slider |
 | `GET /api/trends/<slug>/forecast/<freq>?origin=` | A live forecast from the production models plus TimesFM, from any date |
 | `POST /api/search` | Starts a live pull of a new term; poll `GET /api/search/<id>` |
+| `GET /api/trends/<slug>/related` | The meaning check: related searches per window, overlap and drift |
+| `GET /api/market` | The market board, and whether a refresh is running |
+| `POST /api/market/refresh` | Starts a refresh (at most once an hour) |
 | `GET /api/models` | Backtest metrics for the Models page |
 | `GET /api/docs` | This document |
 
 **Live search.** Typing a term that is not in the library runs the same `build_term` pipeline in a background thread: monthly, weekly, daily, regions. The page polls for progress, then opens the term. Searched terms are stored in `data/search/` and are never trained on, so their forecasts are out-of-sample by construction.
 
-**Screens.** Overview (the four set trends, the library, and every term's lifecycle on one axis), Library, a page per term (search interest, the weeks around the peak, forecast replay, regions, provenance), Models and Docs. The design follows the framed-sheet app style, with colour only on data: observed interest in the Philippine flag's blue, forecasts in the sun's amber, peaks in the flag's red.
+**Screens.** Overview (the four set trends, the library, and every term's lifecycle on one axis), Library, Market (the board, the composite, movers, candles with the forecast, all-time attention and the IPO watch of rising lookups), a page per term (search interest, the weeks around the peak, forecast replay, what people searched, regions, provenance), Models and Docs. The design follows the framed-sheet app style, with colour only on data: observed interest in the Philippine flag's blue, forecasts in the sun's amber, peaks in the flag's red.
 
-## 5. Running it
+## 6. Running it
 
 ```bash
 # Python 3.12 environment with CUDA PyTorch (RTX 50-series needs CUDA 12.8+ wheels)
@@ -282,6 +323,8 @@ uv pip install --python .venv torch --index-url https://download.pytorch.org/whl
 uv pip install --python .venv -r requirements.txt
 
 .venv/Scripts/python scripts/build_dataset.py     # pull + stitch (reuses cached pulls)
+.venv/Scripts/python scripts/check_meaning.py     # related searches per term (meaning check)
+.venv/Scripts/python scripts/refresh_market.py --league   # market board and league table
 .venv/Scripts/python scripts/train_models.py      # backtest + train on the GPU
 
 cd web && npm install && npm run build && cd ..
@@ -290,7 +333,9 @@ cd web && npm install && npm run build && cd ..
 
 For frontend work, run `npm run dev` in `web/` (Vite on port 5173, proxying `/api` to Flask).
 
-## 6. Next: Reddit and NLP
+**Tests.** `.venv/Scripts/python -m pytest` covers stitching, cleaning, the lifecycle measures, the baselines, band calibration, the market maths, the meaning check, discovery and the API. `cd web && npm test` covers the market helpers and renders the market page against a fixture board. No test calls Google or needs the GPU. [RULES.md](../RULES.md) asks for both suites to pass before every commit.
+
+## 7. Next: Reddit and NLP
 
 The current models recognise patterns in the search curve itself. They are good once a term is moving and blind before it moves. The next phase adds a signal that comes **before** the search spike: people asking what a term means.
 
