@@ -10,6 +10,8 @@ _Last updated: 2026-11-23_
 
 - **2026-11-28: "site can't be reached" right after deploy.bat.** The server was not broken; it was still loading torch/scipy/pandas before binding the port, while deploy.bat had already printed the URLs. deploy.bat now says to wait for the `Tagatrend on ...` line.
 
+- **2026-11-28: results assessment (from `data/models/*/metrics.json`).** The trained ensemble is not clearly better than zero-shot TimesFM. It beats TimesFM on only 6/14 daily and 5/16 weekly terms, and weekly MAE is 6.75 vs 6.73. Rise-phase skill is about 0 (daily +0.5%, weekly +8%). The newest terms do worst: Trentahin is negative for the ensemble in both daily and weekly, and Never Grow Old and Werpa are negative daily. The 80% bands cover 72-73% overall and 61% in the daily rise phase. Sana All supplies 27% of the scored daily rows. Arctic Shift (arctic-shift.photon-reddit.com) has `/api/{posts,comments}/search/aggregate?aggregate=created_utc&frequency=day` for daily mention counts, and monthly dumps on Academic Torrents (2005-06 to 2026-10). Keyword search on titles and comment bodies needs a `subreddit`. It could replace the planned Shreddit scraper for historical backfill. No decision taken yet.
+
 ## State
 
 - `google_trends_ml.ipynb` still has its uncommitted outputs; waiting on the owner's decision. If it is committed, update line 105 of `docs/tagatrend_documentation.md` (and the .docx), which says the notebook "has no saved outputs".
