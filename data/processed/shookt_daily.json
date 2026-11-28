@@ -1,0 +1,15 @@
+{
+  "query": "Shookt",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2017-06-18 2018-03-04",
+  "request_windows": [
+    "2017-06-18 2018-03-04"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 23,
+  "built_utc": "2026-11-28T18:39:33+00:00"
+}

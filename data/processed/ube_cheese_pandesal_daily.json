@@ -1,0 +1,15 @@
+{
+  "query": "Ube Cheese Pandesal",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2020-03-18 2020-12-02",
+  "request_windows": [
+    "2020-03-18 2020-12-02"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 8,
+  "built_utc": "2026-11-28T18:54:02+00:00"
+}

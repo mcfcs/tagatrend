@@ -1,0 +1,15 @@
+{
+  "query": "Walwal",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2019-05-18 2020-02-01",
+  "request_windows": [
+    "2019-05-18 2020-02-01"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 6,
+  "built_utc": "2026-11-28T18:37:00+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "query": "Kakampink",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "weekly",
+  "window": "2020-05-01 2026-04-30",
+  "request_windows": [
+    "2020-05-01 2024-04-29",
+    "2022-05-02 2026-04-30"
+  ],
+  "pulls_per_window": [
+    1,
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T18:59:05+00:00"
+}

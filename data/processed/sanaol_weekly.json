@@ -1,0 +1,17 @@
+{
+  "query": "Sanaol",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "weekly",
+  "window": "2018-04-02 2024-03-31",
+  "request_windows": [
+    "2018-04-02 2022-03-31",
+    "2020-04-02 2024-03-31"
+  ],
+  "pulls_per_window": [
+    1,
+    1
+  ],
+  "dropouts_masked": 46,
+  "built_utc": "2026-11-28T18:45:50+00:00"
+}

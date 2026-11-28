@@ -2,7 +2,7 @@
 
 How Filipino viral terms rise, peak and fade in Google searches, and how well their next weeks can be forecast.
 
-- **Dashboard.** The four set trends (Sana All, Pabebe Girls, Never Grow Old, Fox Silica), a library of 44 Filipino viral terms, a market page that treats every term as a stock (shared-scale prices, candles, four-week targets), live search for any new term, and a forecast replay for each term.
+- **Dashboard.** The four set trends (Sana All, Pabebe Girls, Never Grow Old, Fox Silica), a library of 43 Filipino viral terms, a market page that treats every term as a stock (shared-scale prices, candles, four-week targets), live search for any new term, and a forecast replay for each term.
 - **Pipeline.** Stitched daily and weekly Google Trends series for the Philippines, lifecycle measures (rise, half-life, fade, phase), and GPU forecasters scored on terms they never trained on.
 - **Notebooks.** `google_trends.ipynb` (peaks and the weeks around them), `google_trends_ml.ipynb` (per-term model comparison) and `google_trends_forecasting.ipynb` (shared lifecycles, decay fits, the leave-one-term-out backtest and SHAP).
 

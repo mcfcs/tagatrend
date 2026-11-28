@@ -1,0 +1,27 @@
+{
+  "Peak week": {
+    "start": "2022-05-02",
+    "end": "2022-05-08",
+    "scores": {
+      "Metro Manila": 100.0,
+      "Bicol": 99.0,
+      "Central Luzon": 84.0,
+      "Ilocos Region": 78.0,
+      "Calabarzon": 70.0,
+      "Cagayan Valley": 63.0,
+      "Western Visayas": 58.0,
+      "Central Visayas": 49.0,
+      "Northern Mindanao": 42.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Metro Manila": 100.0,
+      "Calabarzon": 78.0,
+      "Central Visayas": 58.0,
+      "Central Luzon": 46.0
+    }
+  }
+}

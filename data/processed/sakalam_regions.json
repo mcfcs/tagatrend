@@ -1,0 +1,17 @@
+{
+  "Peak month": {
+    "start": "2004-02-01",
+    "end": "2004-02-29",
+    "scores": {}
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Metro Manila": 100.0,
+      "Central Visayas": 89.0,
+      "Calabarzon": 70.0,
+      "Central Luzon": 62.0
+    }
+  }
+}

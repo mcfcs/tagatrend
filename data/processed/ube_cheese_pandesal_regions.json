@@ -1,0 +1,22 @@
+{
+  "Peak week": {
+    "start": "2020-07-06",
+    "end": "2020-07-12",
+    "scores": {
+      "Calabarzon": 100.0,
+      "Metro Manila": 85.0,
+      "Central Luzon": 64.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Cordillera Administrative Region": 100.0,
+      "Western Visayas": 40.0,
+      "Metro Manila": 30.0,
+      "Calabarzon": 24.0,
+      "Central Luzon": 23.0
+    }
+  }
+}

@@ -4,20 +4,27 @@
     "end": "2022-08-14",
     "scores": {
       "Calabarzon": 100.0,
-      "Metro Manila": 100.0,
-      "Central Luzon": 54.0
+      "Metro Manila": 88.0,
+      "Central Luzon": 50.0
     }
   },
   "Last 30 days": {
-    "start": "2026-09-28",
-    "end": "2026-10-27",
+    "start": "2026-10-29",
+    "end": "2026-11-27",
     "scores": {
-      "Western Visayas": 100.0,
-      "Davao Region": 64.0,
-      "Central Luzon": 62.0,
-      "Calabarzon": 59.0,
-      "Metro Manila": 57.0,
-      "Central Visayas": 39.0
+      "Metro Manila": 100.0,
+      "Cagayan Valley": 87.0,
+      "Central Luzon": 82.0,
+      "Calabarzon": 74.0,
+      "Cordillera Administrative Region": 57.0,
+      "Zamboanga Peninsula": 45.0,
+      "Ilocos Region": 45.0,
+      "Eastern Visayas": 41.0,
+      "Bicol": 39.0,
+      "Davao Region": 33.0,
+      "Northern Mindanao": 32.0,
+      "Western Visayas": 30.0,
+      "Central Visayas": 26.0
     }
   }
 }

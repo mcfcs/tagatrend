@@ -1,22 +1,19 @@
 {
-  "Peak month": {
-    "start": "2019-12-01",
-    "end": "2019-12-31",
-    "scores": {
-      "Central Luzon": 100.0,
-      "Calabarzon": 69.0,
-      "Metro Manila": 60.0
-    }
+  "Peak week": {
+    "start": "2020-04-13",
+    "end": "2020-04-19",
+    "scores": {}
   },
   "Last 30 days": {
-    "start": "2026-09-28",
-    "end": "2026-10-27",
+    "start": "2026-10-29",
+    "end": "2026-11-27",
     "scores": {
-      "Davao Region": 100.0,
-      "Metro Manila": 71.0,
-      "Calabarzon": 62.0,
-      "Central Visayas": 61.0,
-      "Central Luzon": 40.0
+      "Caraga": 100.0,
+      "Northern Mindanao": 38.0,
+      "Calabarzon": 37.0,
+      "Metro Manila": 33.0,
+      "Central Luzon": 30.0,
+      "Central Visayas": 26.0
     }
   }
 }

@@ -3,16 +3,13 @@
     "start": "2017-10-16",
     "end": "2017-10-22",
     "scores": {
-      "Cordillera Administrative Region": 100.0,
-      "Metro Manila": 29.0,
-      "Calabarzon": 27.0
+      "Metro Manila": 100.0,
+      "Calabarzon": 75.0
     }
   },
   "Last 30 days": {
-    "start": "2026-09-28",
-    "end": "2026-10-27",
-    "scores": {
-      "Cagayan Valley": 100.0
-    }
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {}
   }
 }

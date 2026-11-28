@@ -1,0 +1,38 @@
+{
+  "Peak week": {
+    "start": "2020-03-23",
+    "end": "2020-03-29",
+    "scores": {
+      "Central Luzon": 100.0,
+      "Calabarzon": 85.0,
+      "Metro Manila": 85.0,
+      "Western Visayas": 68.0,
+      "Cordillera Administrative Region": 67.0,
+      "Bicol": 64.0,
+      "Ilocos Region": 62.0,
+      "Cagayan Valley": 57.0,
+      "Northern Mindanao": 57.0,
+      "Davao Region": 52.0,
+      "MIMAROPA": 51.0,
+      "Eastern Visayas": 50.0,
+      "Central Visayas": 45.0,
+      "Region XII": 34.0,
+      "Zamboanga Peninsula": 30.0,
+      "Caraga": 26.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Metro Manila": 100.0,
+      "Calabarzon": 57.0,
+      "Western Visayas": 47.0,
+      "Bicol": 39.0,
+      "Ilocos Region": 38.0,
+      "Central Visayas": 38.0,
+      "Central Luzon": 31.0,
+      "Davao Region": 31.0
+    }
+  }
+}

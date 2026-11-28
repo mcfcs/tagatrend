@@ -1,0 +1,15 @@
+{
+  "query": "Dalgona",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2020-01-17 2020-10-02",
+  "request_windows": [
+    "2020-01-17 2020-10-02"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T18:52:44+00:00"
+}

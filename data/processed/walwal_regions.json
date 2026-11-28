@@ -1,0 +1,22 @@
+{
+  "Peak week": {
+    "start": "2019-07-08",
+    "end": "2019-07-14",
+    "scores": {
+      "Calabarzon": 100.0,
+      "Central Luzon": 66.0,
+      "Metro Manila": 60.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Western Visayas": 100.0,
+      "Calabarzon": 71.0,
+      "Central Luzon": 71.0,
+      "Metro Manila": 57.0,
+      "Central Visayas": 56.0
+    }
+  }
+}

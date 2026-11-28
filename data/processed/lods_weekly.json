@@ -1,0 +1,17 @@
+{
+  "query": "Lods",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "weekly",
+  "window": "2017-08-01 2023-07-31",
+  "request_windows": [
+    "2017-08-01 2021-07-30",
+    "2019-08-02 2023-07-31"
+  ],
+  "pulls_per_window": [
+    1,
+    1
+  ],
+  "dropouts_masked": 26,
+  "built_utc": "2026-11-28T18:40:39+00:00"
+}

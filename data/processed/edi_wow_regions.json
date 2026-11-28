@@ -1,0 +1,20 @@
+{
+  "Peak week": {
+    "start": "2015-02-02",
+    "end": "2015-02-08",
+    "scores": {
+      "Calabarzon": 100.0,
+      "Davao Region": 77.0,
+      "Metro Manila": 76.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Central Luzon": 100.0,
+      "Metro Manila": 78.0,
+      "Calabarzon": 68.0
+    }
+  }
+}

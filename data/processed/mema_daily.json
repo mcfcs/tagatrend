@@ -1,0 +1,15 @@
+{
+  "query": "Mema",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2016-06-18 2017-03-04",
+  "request_windows": [
+    "2016-06-18 2017-03-04"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T18:38:16+00:00"
+}

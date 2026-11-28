@@ -1,0 +1,17 @@
+{
+  "query": "Hugot",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "weekly",
+  "window": "2014-07-02 2020-06-30",
+  "request_windows": [
+    "2014-07-02 2018-06-30",
+    "2016-07-02 2020-06-30"
+  ],
+  "pulls_per_window": [
+    1,
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T18:31:38+00:00"
+}

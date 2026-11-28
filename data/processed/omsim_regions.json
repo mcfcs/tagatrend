@@ -1,0 +1,20 @@
+{
+  "Peak month": {
+    "start": "2018-08-01",
+    "end": "2018-08-31",
+    "scores": {
+      "Metro Manila": 100.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Metro Manila": 100.0,
+      "Western Visayas": 93.0,
+      "Central Visayas": 92.0,
+      "Calabarzon": 78.0,
+      "Central Luzon": 72.0
+    }
+  }
+}

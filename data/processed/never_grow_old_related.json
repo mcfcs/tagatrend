@@ -1,0 +1,189 @@
+{
+  "query": "Never Grow Old",
+  "windows": [
+    {
+      "label": "All time",
+      "start": "2004-01-01",
+      "end": "2026-11-27",
+      "top": [
+        [
+          "never grow old lyrics",
+          100
+        ],
+        [
+          "never grow old meme",
+          40
+        ],
+        [
+          "never grow old meaning",
+          40
+        ],
+        [
+          "who is never grow old",
+          18
+        ],
+        [
+          "our love never grow old",
+          14
+        ],
+        [
+          "never grow old meaning meme",
+          11
+        ],
+        [
+          "a love that will never grow old",
+          11
+        ],
+        [
+          "never grow old vlogger",
+          10
+        ],
+        [
+          "never grow old in tagalog",
+          10
+        ],
+        [
+          "never grow old movie",
+          9
+        ]
+      ],
+      "rising": [
+        [
+          "never grow old lyrics",
+          2333600
+        ],
+        [
+          "never grow old meme",
+          929650
+        ],
+        [
+          "never grow old meaning",
+          927150
+        ],
+        [
+          "who is never grow old",
+          430600
+        ],
+        [
+          "our love never grow old",
+          323600
+        ],
+        [
+          "never grow old meaning meme",
+          264700
+        ],
+        [
+          "a love that will never grow old",
+          263000
+        ],
+        [
+          "never grow old vlogger",
+          239900
+        ],
+        [
+          "never grow old in tagalog",
+          233400
+        ],
+        [
+          "never grow old movie",
+          211650
+        ]
+      ],
+      "overlap_with_peak": null,
+      "drift": false
+    },
+    {
+      "label": "Peak",
+      "start": "2026-07-01",
+      "end": "2026-11-27",
+      "top": [
+        [
+          "never grow old meme",
+          100
+        ],
+        [
+          "never grow old meaning",
+          62
+        ],
+        [
+          "never grow old meme meaning",
+          29
+        ],
+        [
+          "never grow old tagalog",
+          26
+        ],
+        [
+          "never grow old vlogger",
+          16
+        ],
+        [
+          "who is never grow old",
+          14
+        ],
+        [
+          "never grow old in tagalog",
+          13
+        ],
+        [
+          "never grow old trend",
+          13
+        ],
+        [
+          "pwede magtanong never grow old",
+          11
+        ],
+        [
+          "never grow old face",
+          7
+        ]
+      ],
+      "rising": [
+        [
+          "never grow old meme",
+          2656450
+        ],
+        [
+          "never grow old tagalog",
+          698300
+        ],
+        [
+          "never grow old vlogger",
+          417900
+        ],
+        [
+          "never grow old trend",
+          335600
+        ],
+        [
+          "pwede magtanong never grow old",
+          282900
+        ],
+        [
+          "never grow old tiktok",
+          193300
+        ],
+        [
+          "never grow old vlogger name",
+          150700
+        ],
+        [
+          "tagalog ng never grow old",
+          145500
+        ],
+        [
+          "what is never grow old meme",
+          119550
+        ],
+        [
+          "never grow old issue",
+          100250
+        ]
+      ],
+      "overlap_with_peak": null,
+      "drift": false
+    }
+  ],
+  "drifted": false,
+  "checked_utc": "2026-11-28T19:07:00+00:00"
+}

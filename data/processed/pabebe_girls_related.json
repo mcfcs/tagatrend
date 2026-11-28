@@ -1,0 +1,189 @@
+{
+  "query": "Pabebe Girls",
+  "windows": [
+    {
+      "label": "All time",
+      "start": "2004-01-01",
+      "end": "2026-11-27",
+      "top": [
+        [
+          "pabebe girls video",
+          100
+        ],
+        [
+          "kami ang pabebe girls",
+          88
+        ],
+        [
+          "the pabebe girls",
+          81
+        ],
+        [
+          "ellen pabebe girls",
+          79
+        ],
+        [
+          "pabebe girls meme",
+          60
+        ],
+        [
+          "pabebe girls lyrics",
+          55
+        ],
+        [
+          "youtube pabebe girls",
+          52
+        ],
+        [
+          "pabebe girls script",
+          37
+        ],
+        [
+          "mga pabebe girls",
+          32
+        ],
+        [
+          "pabebe girls name",
+          29
+        ]
+      ],
+      "rising": [
+        [
+          "pabebe girls video",
+          549450
+        ],
+        [
+          "kami ang pabebe girls",
+          486000
+        ],
+        [
+          "the pabebe girls",
+          445350
+        ],
+        [
+          "ellen pabebe girls",
+          434550
+        ],
+        [
+          "pabebe girls meme",
+          330300
+        ],
+        [
+          "pabebe girls lyrics",
+          302550
+        ],
+        [
+          "youtube pabebe girls",
+          282950
+        ],
+        [
+          "pabebe girls script",
+          204500
+        ],
+        [
+          "mga pabebe girls",
+          176150
+        ],
+        [
+          "pabebe girls name",
+          160450
+        ]
+      ],
+      "overlap_with_peak": null,
+      "drift": false
+    },
+    {
+      "label": "Peak",
+      "start": "2015-05-01",
+      "end": "2015-09-30",
+      "top": [
+        [
+          "pabebe girls video",
+          100
+        ],
+        [
+          "ellen pabebe girls",
+          94
+        ],
+        [
+          "the pabebe girls",
+          59
+        ],
+        [
+          "youtube pabebe girls",
+          51
+        ],
+        [
+          "kami ang pabebe girls",
+          39
+        ],
+        [
+          "pabebe girls lyrics",
+          32
+        ],
+        [
+          "pabebe girls mamon",
+          28
+        ],
+        [
+          "pabebe girls facebook",
+          27
+        ],
+        [
+          "pabebe girls ellen degeneres",
+          25
+        ],
+        [
+          "pabebe girls script",
+          21
+        ]
+      ],
+      "rising": [
+        [
+          "pabebe girls video",
+          700300
+        ],
+        [
+          "ellen pabebe girls",
+          656450
+        ],
+        [
+          "the pabebe girls",
+          414150
+        ],
+        [
+          "youtube pabebe girls",
+          357500
+        ],
+        [
+          "kami ang pabebe girls",
+          271400
+        ],
+        [
+          "pabebe girls lyrics",
+          226100
+        ],
+        [
+          "pabebe girls mamon",
+          192750
+        ],
+        [
+          "pabebe girls facebook",
+          187650
+        ],
+        [
+          "pabebe girls ellen degeneres",
+          173950
+        ],
+        [
+          "pabebe girls script",
+          145700
+        ]
+      ],
+      "overlap_with_peak": null,
+      "drift": false
+    }
+  ],
+  "drifted": false,
+  "checked_utc": "2026-11-28T19:06:34+00:00"
+}

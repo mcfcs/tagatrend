@@ -1,18 +1,24 @@
 {
-  "Peak week": {
-    "start": "2025-12-22",
-    "end": "2025-12-28",
-    "scores": {}
-  },
-  "Last 30 days": {
-    "start": "2026-09-28",
-    "end": "2026-10-27",
+  "Peak month": {
+    "start": "2026-01-01",
+    "end": "2026-01-31",
     "scores": {
       "Metro Manila": 100.0,
-      "Calabarzon": 39.0,
-      "Central Luzon": 34.0,
-      "Ilocos Region": 28.0,
-      "Central Visayas": 16.0
+      "Central Luzon": 74.0,
+      "Calabarzon": 64.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Calabarzon": 100.0,
+      "Metro Manila": 86.0,
+      "Ilocos Region": 45.0,
+      "Cordillera Administrative Region": 37.0,
+      "Cagayan Valley": 33.0,
+      "Central Luzon": 31.0,
+      "Central Visayas": 18.0
     }
   }
 }

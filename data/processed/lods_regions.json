@@ -1,0 +1,26 @@
+{
+  "Peak month": {
+    "start": "2019-08-01",
+    "end": "2019-08-31",
+    "scores": {
+      "Metro Manila": 100.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Caraga": 100.0,
+      "Cagayan Valley": 89.0,
+      "Ilocos Region": 75.0,
+      "Calabarzon": 70.0,
+      "Northern Mindanao": 68.0,
+      "Bicol": 66.0,
+      "Metro Manila": 64.0,
+      "Western Visayas": 62.0,
+      "Central Luzon": 61.0,
+      "Central Visayas": 55.0,
+      "Davao Region": 49.0
+    }
+  }
+}

@@ -43,12 +43,13 @@ EXTRA = [
      "blurb": "“Deserve” in Gen-Z spelling, for wins and karma alike."},
     {"slug": "forda", "query": "Forda", "year": 2022,
      "blurb": "“For the”, as in “forda ferson”: 2022 TikTok gay-lingo crossover."},
-    {"slug": "charot", "query": "Charot", "year": 2014,
+    {"slug": "charot", "query": "Charot", "year": 2019,
      "blurb": "A long-running “just kidding” interjection; the evergreen control."},
     {"slug": "what_haffen_vella", "query": "What Haffen Vella", "year": 2025,
      "blurb": "A 2013 TV mispronunciation that resurfaced as a 2025 meme."},
     {"slug": "trentahin", "query": "Trentahin", "year": 2025,
-     "blurb": "2025 slang for leaning into the energy of your thirties."},
+     "blurb": "2025 slang for leaning into the energy of your thirties.",
+     "daily": ("2025-10-18", "2026-07-04")},
 ]
 
 # Added 2026-11-29: more slang, the 2020 lockdown fads and news terms, including ones that fizzled.
@@ -83,8 +84,6 @@ MORE = [
      "blurb": "“Floating”, spaced out; an older word that turned into a 2021 jab."},
     {"slug": "yarn", "query": "Yarn", "year": 2022, "kind": "slang",
      "blurb": "“Iyan” (that), as in “ganyan ba yarn”; also the knitting word, so a meaning test."},
-    {"slug": "ditetch", "query": "Ditetch", "year": 2022, "kind": "slang",
-     "blurb": "“Dito” (here), in TikTok spelling."},
     {"slug": "plantita", "query": "Plantita", "year": 2020, "kind": "fad",
      "blurb": "The lockdown plant collector (plantito, plantita): a 2020 hobby boom."},
     {"slug": "dalgona", "query": "Dalgona", "year": 2020, "kind": "fad",
@@ -121,7 +120,7 @@ TICKERS = {
     "hugot": "HUGT", "edi_wow": "EDIW", "omsim": "OMSM", "sakalam": "SKLM", "walwal": "WLWL",
     "mema": "MEMA", "shookt": "SHKT", "lods": "LODS", "mumshie": "MUMS", "awit": "AWIT",
     "ghorl": "GHRL", "sanaol": "SNOL", "accla": "ACCL", "lutang": "LTNG", "yarn": "YARN",
-    "ditetch": "DTCH", "plantita": "PLNT", "dalgona": "DLGN", "ube_cheese_pandesal": "UBE",
+    "plantita": "PLNT", "dalgona": "DLGN", "ube_cheese_pandesal": "UBE",
     "sushi_bake": "SUSH", "ayuda": "AYDA", "online_sabong": "SBNG", "kakampink": "PINK",
     "esmiringhoy": "ESMR", "peemak": "PEEM", "badap": "BDAP",
 }

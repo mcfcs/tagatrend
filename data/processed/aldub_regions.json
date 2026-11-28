@@ -4,34 +4,35 @@
     "end": "2015-10-25",
     "scores": {
       "Ilocos Region": 100.0,
-      "MIMAROPA": 98.0,
-      "Central Luzon": 75.0,
-      "Cordillera Administrative Region": 69.0,
-      "Calabarzon": 65.0,
-      "Metro Manila": 58.0,
-      "Zamboanga Peninsula": 55.0,
+      "MIMAROPA": 94.0,
+      "Central Luzon": 82.0,
+      "Calabarzon": 70.0,
+      "Metro Manila": 67.0,
+      "Zamboanga Peninsula": 62.0,
       "Western Visayas": 55.0,
-      "Bicol": 48.0,
-      "Central Visayas": 42.0,
-      "Davao Region": 37.0,
-      "Northern Mindanao": 29.0,
-      "Region XII": 24.0
+      "Cordillera Administrative Region": 54.0,
+      "Bicol": 50.0,
+      "Central Visayas": 45.0,
+      "Davao Region": 40.0,
+      "Northern Mindanao": 33.0,
+      "Region XII": 27.0
     }
   },
   "Last 30 days": {
-    "start": "2026-09-28",
-    "end": "2026-10-27",
+    "start": "2026-10-29",
+    "end": "2026-11-27",
     "scores": {
       "Calabarzon": 100.0,
-      "Central Luzon": 100.0,
-      "Metro Manila": 82.0,
-      "Ilocos Region": 33.0,
+      "Central Luzon": 90.0,
+      "Metro Manila": 85.0,
       "Cordillera Administrative Region": 32.0,
-      "Zamboanga Peninsula": 29.0,
-      "Bicol": 25.0,
-      "Davao Region": 20.0,
-      "Western Visayas": 12.0,
-      "Central Visayas": 8.0
+      "Western Visayas": 27.0,
+      "Davao Region": 21.0,
+      "Cagayan Valley": 20.0,
+      "Bicol": 19.0,
+      "Ilocos Region": 17.0,
+      "Central Visayas": 16.0,
+      "Northern Mindanao": 16.0
     }
   }
 }

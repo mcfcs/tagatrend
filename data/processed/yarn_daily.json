@@ -1,0 +1,15 @@
+{
+  "query": "Yarn",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2023-11-18 2024-08-03",
+  "request_windows": [
+    "2023-11-18 2024-08-03"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T18:49:54+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "query": "Badap",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2026-03-13 2026-11-27",
+  "request_windows": [
+    "2026-03-13 2026-11-27"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 7,
+  "built_utc": "2026-11-28T19:04:36+00:00"
+}

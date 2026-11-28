@@ -1,0 +1,15 @@
+{
+  "query": "Charot",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2019-09-17 2020-06-02",
+  "request_windows": [
+    "2019-09-17 2020-06-02"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T19:06:22+00:00"
+}

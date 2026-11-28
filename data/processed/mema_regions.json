@@ -1,0 +1,21 @@
+{
+  "Peak week": {
+    "start": "2016-07-04",
+    "end": "2016-07-10",
+    "scores": {}
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Cagayan Valley": 100.0,
+      "Cordillera Administrative Region": 88.0,
+      "Region XII": 79.0,
+      "Bicol": 72.0,
+      "Metro Manila": 57.0,
+      "Calabarzon": 46.0,
+      "Central Luzon": 37.0,
+      "Central Visayas": 29.0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "query": "Edi Wow",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2014-11-18 2015-08-04",
+  "request_windows": [
+    "2014-11-18 2015-08-04"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 27,
+  "built_utc": "2026-11-28T18:33:10+00:00"
+}

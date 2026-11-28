@@ -62,7 +62,7 @@ Google Trends does not return search counts. Each request returns a 0-100 index 
 
 ### The trend library
 
-Forty-four terms, listed in `tagatrend/catalog.py`. Each has a market ticker and a kind: slang, meme, fad (a product or hobby craze) or news.
+Forty-three terms, listed in `tagatrend/catalog.py`. Each has a market ticker and a kind: slang, meme, fad (a product or hobby craze) or news.
 
 | Group | Terms |
 |---|---|
@@ -70,11 +70,11 @@ Forty-four terms, listed in `tagatrend/catalog.py`. Each has a market ticker and
 | 2010-2016 | Jejemon, AlDub, Pak Ganern, Charot (the evergreen control), Hugot, Edi Wow |
 | 2017-2018 reversal wave | Lodi, Petmalu, Werpa, Omsim, Sakalam, Lods |
 | 2017-2019 slang | Walwal, Mema, Shookt, Mumshie, Awit |
-| 2020-2023 slang | Naol, Sanaol, Ghorl, Budol, Marites, Accla, Lutang, Forda, Yarn, Ditetch, Dasurv |
+| 2020-2023 slang | Naol, Sanaol, Ghorl, Budol, Marites, Accla, Lutang, Forda, Yarn, Dasurv |
 | 2020-2022 fads and news | Plantita, Dalgona, Ube Cheese Pandesal, Sushi Bake, Ayuda, Online Sabong, Kakampink |
 | 2025-2026 | What Haffen Vella, Trentahin, and three live listings found rising in November 2026: Esmiringhoy, Peemak, Badap |
 
-The 26 terms added on 2026-11-29 deliberately include fizzles (lockdown food fads, one-season slang) and meaning tests: Awit is also the word for "song", Yarn is also knitting yarn, and Dalgona was whipped coffee in 2020 and Squid Game's candy in 2021. Each term is searched as typed, in the Philippines (`geo=PH`). Like the notebooks, these are search terms, not confirmed origins of a trend. The data runs to 27 November 2026.
+The 25 terms added on 2026-11-29 deliberately include fizzles (lockdown food fads, one-season slang) and meaning tests: Awit is also the word for "song", Yarn is also knitting yarn, and Dalgona was whipped coffee in 2020 and Squid Game's candy in 2021. Each term is searched as typed, in the Philippines (`geo=PH`). Like the notebooks, these are search terms, not confirmed origins of a trend. The data runs to 27 November 2026.
 
 ### Building a term (`tagatrend/series.py`)
 

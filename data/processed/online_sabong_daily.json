@@ -1,0 +1,15 @@
+{
+  "query": "Online Sabong",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2021-02-15 2021-11-01",
+  "request_windows": [
+    "2021-02-15 2021-11-01"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T18:57:57+00:00"
+}

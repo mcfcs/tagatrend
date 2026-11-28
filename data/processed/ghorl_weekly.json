@@ -1,0 +1,17 @@
+{
+  "query": "Ghorl",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "weekly",
+  "window": "2018-03-02 2024-02-29",
+  "request_windows": [
+    "2018-03-02 2022-02-28",
+    "2020-03-02 2024-02-29"
+  ],
+  "pulls_per_window": [
+    1,
+    1
+  ],
+  "dropouts_masked": 6,
+  "built_utc": "2026-11-28T18:44:33+00:00"
+}

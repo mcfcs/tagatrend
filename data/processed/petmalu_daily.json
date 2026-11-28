@@ -10,6 +10,6 @@
   "pulls_per_window": [
     1
   ],
-  "dropouts_masked": 0,
-  "built_utc": "2026-10-29T01:29:04+00:00"
+  "dropouts_masked": 1,
+  "built_utc": "2026-11-28T18:19:29+00:00"
 }

@@ -1,0 +1,15 @@
+{
+  "query": "Awit",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "daily",
+  "window": "2020-08-18 2021-05-04",
+  "request_windows": [
+    "2020-08-18 2021-05-04"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T18:43:28+00:00"
+}

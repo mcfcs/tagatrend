@@ -1,0 +1,15 @@
+{
+  "query": "Peemak",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "weekly",
+  "window": "2024-10-01 2026-11-27",
+  "request_windows": [
+    "2024-10-01 2026-11-27"
+  ],
+  "pulls_per_window": [
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T19:03:19+00:00"
+}

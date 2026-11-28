@@ -1,0 +1,47 @@
+{
+  "Peak week": {
+    "start": "2021-02-01",
+    "end": "2021-02-07",
+    "scores": {
+      "Calabarzon": 100.0,
+      "MIMAROPA": 74.0,
+      "Cagayan Valley": 60.0,
+      "Zamboanga Peninsula": 59.0,
+      "Ilocos Region": 54.0,
+      "Eastern Visayas": 45.0,
+      "Central Luzon": 45.0,
+      "Region XII": 42.0,
+      "Central Visayas": 36.0,
+      "Bicol": 33.0,
+      "Caraga": 32.0,
+      "Northern Mindanao": 32.0,
+      "Metro Manila": 31.0,
+      "Western Visayas": 29.0,
+      "Cordillera Administrative Region": 26.0,
+      "Davao Region": 25.0
+    }
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "MIMAROPA": 100.0,
+      "Central Luzon": 85.0,
+      "Calabarzon": 75.0,
+      "Cagayan Valley": 63.0,
+      "Ilocos Region": 57.0,
+      "Bicol": 46.0,
+      "Cordillera Administrative Region": 45.0,
+      "Metro Manila": 45.0,
+      "Region XII": 41.0,
+      "Caraga": 38.0,
+      "Eastern Visayas": 35.0,
+      "Davao Region": 29.0,
+      "Western Visayas": 27.0,
+      "Northern Mindanao": 27.0,
+      "Central Visayas": 19.0,
+      "Zamboanga Peninsula": 10.0,
+      "Autonomous Region in Muslim Mindanao": 9.0
+    }
+  }
+}

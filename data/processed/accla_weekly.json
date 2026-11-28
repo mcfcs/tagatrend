@@ -1,0 +1,17 @@
+{
+  "query": "Accla",
+  "geo": "PH",
+  "kind": "time",
+  "freq": "weekly",
+  "window": "2021-01-01 2026-11-27",
+  "request_windows": [
+    "2021-01-01 2024-12-30",
+    "2022-11-29 2026-11-27"
+  ],
+  "pulls_per_window": [
+    1,
+    1
+  ],
+  "dropouts_masked": 0,
+  "built_utc": "2026-11-28T18:47:09+00:00"
+}

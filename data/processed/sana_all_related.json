@@ -1,0 +1,189 @@
+{
+  "query": "Sana All",
+  "windows": [
+    {
+      "label": "All time",
+      "start": "2004-01-01",
+      "end": "2026-11-27",
+      "top": [
+        [
+          "sana all lyrics",
+          100
+        ],
+        [
+          "sana all english",
+          65
+        ],
+        [
+          "sana all in english",
+          51
+        ],
+        [
+          "sana all meaning",
+          38
+        ],
+        [
+          "sana all chords",
+          36
+        ],
+        [
+          "sana all may jowa",
+          33
+        ],
+        [
+          "sana all meme",
+          20
+        ],
+        [
+          "sana all may jowa lyrics",
+          17
+        ],
+        [
+          "sana all song",
+          16
+        ],
+        [
+          "what is sana all",
+          13
+        ]
+      ],
+      "rising": [
+        [
+          "sana all lyrics",
+          2240150
+        ],
+        [
+          "sana all english",
+          1466450
+        ],
+        [
+          "sana all in english",
+          1138550
+        ],
+        [
+          "sana all meaning",
+          840400
+        ],
+        [
+          "sana all may jowa",
+          746600
+        ],
+        [
+          "sana all meme",
+          448050
+        ],
+        [
+          "sana all may jowa lyrics",
+          390950
+        ],
+        [
+          "sana all song",
+          363450
+        ],
+        [
+          "what is sana all",
+          299050
+        ],
+        [
+          "sana all meaning in english",
+          211800
+        ]
+      ],
+      "overlap_with_peak": null,
+      "drift": false
+    },
+    {
+      "label": "Peak",
+      "start": "2019-09-01",
+      "end": "2020-01-31",
+      "top": [
+        [
+          "sana all lyrics",
+          100
+        ],
+        [
+          "sana all may jowa",
+          78
+        ],
+        [
+          "sana all may jowa lyrics",
+          60
+        ],
+        [
+          "youtube sana all",
+          19
+        ],
+        [
+          "sana all chords",
+          19
+        ],
+        [
+          "sana all meaning",
+          18
+        ],
+        [
+          "sana all song",
+          15
+        ],
+        [
+          "sana all english",
+          14
+        ],
+        [
+          "sana all meme",
+          10
+        ],
+        [
+          "sana all in english",
+          10
+        ]
+      ],
+      "rising": [
+        [
+          "sana all may jowa",
+          2247000
+        ],
+        [
+          "sana all may jowa chords",
+          245450
+        ],
+        [
+          "sana all may jowa song",
+          136450
+        ],
+        [
+          "sana all may jowa sana all mahal",
+          95000
+        ],
+        [
+          "sana all my jowa",
+          89000
+        ],
+        [
+          "lyrics of sana all may jowa",
+          86550
+        ],
+        [
+          "sana all may jowa song lyrics",
+          81050
+        ],
+        [
+          "sana all may jewa",
+          67250
+        ],
+        [
+          "sana all may jowa lyrics and chords",
+          56500
+        ],
+        [
+          "sana all origin",
+          52050
+        ]
+      ],
+      "overlap_with_peak": null,
+      "drift": false
+    }
+  ],
+  "drifted": false,
+  "checked_utc": "2026-11-28T19:06:08+00:00"
+}

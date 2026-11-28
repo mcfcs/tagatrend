@@ -1,0 +1,18 @@
+{
+  "Peak week": {
+    "start": "2020-03-30",
+    "end": "2020-04-05",
+    "scores": {}
+  },
+  "Last 30 days": {
+    "start": "2026-10-29",
+    "end": "2026-11-27",
+    "scores": {
+      "Caraga": 100.0,
+      "Metro Manila": 24.0,
+      "Central Visayas": 20.0,
+      "Calabarzon": 16.0,
+      "Central Luzon": 11.0
+    }
+  }
+}
