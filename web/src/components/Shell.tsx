@@ -2,14 +2,15 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useLibrary } from '../lib/api'
 import { formatDay } from '../lib/format'
-import { CloseIcon, DocsIcon, LibraryIcon, MenuIcon, ModelsIcon, Mark, OverviewIcon } from './icons'
+import { CloseIcon, DocsIcon, LibraryIcon, MarketIcon, MenuIcon, ModelsIcon, Mark, OverviewIcon } from './icons'
 import { SearchBox } from './SearchBox'
 
-const DATA_END = '2026-10-27'
+const DATA_END = '2026-11-27'
 
 const NAV = [
   { to: '/', label: 'Overview', icon: <OverviewIcon />, end: true },
   { to: '/library', label: 'Library', icon: <LibraryIcon /> },
+  { to: '/market', label: 'Market', icon: <MarketIcon /> },
   { to: '/models', label: 'Models', icon: <ModelsIcon /> },
   { to: '/docs', label: 'Docs', icon: <DocsIcon /> },
 ]

@@ -6,6 +6,9 @@ export const OverviewIcon = () => (
 export const LibraryIcon = () => (
   <svg {...base} aria-hidden><path d="M3 3.5h10M3 8h10M3 12.5h6" /></svg>
 )
+export const MarketIcon = () => (
+  <svg {...base} aria-hidden><path d="M5 2v12M11 2v12" /><rect x="3.5" y="5" width="3" height="5.5" rx="0.5" /><rect x="9.5" y="4" width="3" height="4" rx="0.5" /></svg>
+)
 export const ModelsIcon = () => (
   <svg {...base} aria-hidden><path d="M2.5 13.5V9M6.5 13.5V5M10.5 13.5V7.5M14 13.5H1.5" /></svg>
 )

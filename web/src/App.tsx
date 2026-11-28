@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { Shell, TitleRow } from './components/Shell'
 import { Bar } from './components/ui'
 import { Library } from './pages/Library'
+import { Market } from './pages/Market'
 import { Models } from './pages/Models'
 import { Overview } from './pages/Overview'
 import { Search } from './pages/Search'
@@ -22,6 +23,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/market" element={<Market />} />
           <Route path="/trend/:slug" element={<Term />} />
           <Route path="/search" element={<Search />} />
           <Route path="/models" element={<Models />} />

@@ -31,6 +31,10 @@ export interface LibraryRow {
   group: 'core' | 'extra'
   year: number
   blurb: string
+  ticker: string
+  kind: 'slang' | 'meme' | 'fad' | 'news'
+  live: boolean
+  drifted: boolean
   phase: Phase
   shape: 'Flash' | 'Wave' | 'Slow burn' | 'Unresolved'
   lifecycle: Lifecycle | null
@@ -53,6 +57,23 @@ export interface RegionWindow {
   scores: Record<string, number>
 }
 
+export interface RelatedWindow {
+  label: string
+  start: string
+  end: string
+  top: [string, number][]
+  rising: [string, number][]
+  overlap_with_peak: number | null
+  drift: boolean
+}
+
+export interface RelatedReport {
+  query: string
+  windows: RelatedWindow[]
+  drifted: boolean
+  checked_utc: string
+}
+
 export interface TermPayload {
   slug: string
   query: string
@@ -72,6 +93,9 @@ export interface TermPayload {
   regions: Record<string, RegionWindow>
   meta: Partial<Record<Freq, { request_windows: string[]; pulls_per_window: number[]; dropouts_masked: number; window: string }>>
   replay: Record<ForecastFreq, boolean>
+  related: RelatedReport | null
+  ticker: string | null
+  kind: LibraryRow['kind'] | null
   end_date: string
 }
 

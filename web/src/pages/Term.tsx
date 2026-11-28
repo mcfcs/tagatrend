@@ -1,4 +1,4 @@
-import { useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { BarList } from '../components/charts/BarList'
 import { TimeChart, toData } from '../components/charts/TimeChart'
 import { ForecastReplay } from '../components/ForecastReplay'
@@ -166,6 +166,43 @@ function Provenance({ term }: { term: TermPayload }) {
   )
 }
 
+/** The meaning check: what people searched alongside the term at its peak and in later waves. */
+export function Searched({ term }: { term: TermPayload }) {
+  const report = term.related
+  if (!report) return null
+  const windows = report.windows.filter((w) => w.top.length || w.rising.length)
+  return (
+    <Card id="searched" title="What people searched" aside={report.drifted ? <span className="text-small font-medium text-ink"><span aria-hidden>⚑ </span>A later wave was about something else</span> : null}>
+      <p className="-mt-2 mb-4 max-w-[760px] text-body text-muted">
+        Google&rsquo;s top related searches in each window. A wave sharing under 15% of the peak&rsquo;s words is flagged: its searches were for something else that happens to share the name, and the series counts both.
+      </p>
+      {windows.length ? (
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
+          {windows.map((w) => (
+            <div key={w.label} className="min-w-0">
+              <h3 className="text-body font-medium text-ink">
+                {w.drift ? <span aria-hidden className="mr-1">⚑</span> : null}
+                {w.label}
+              </h3>
+              <p className="mb-2 text-small text-muted num">
+                {w.label === 'All time' ? 'Since 2004' : `${formatMonth(w.start)} to ${formatMonth(w.end)}`}
+                {w.overlap_with_peak !== null ? ` · ${formatNumber(100 * w.overlap_with_peak, 0)}% shared with the peak` : ''}
+              </p>
+              <ol className="flex flex-col gap-1 text-small">
+                {(w.top.length ? w.top : w.rising).slice(0, 6).map(([q]) => (
+                  <li key={q} translate="no" className="truncate text-ink">{q}</li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-body text-muted">Google lists no related searches for this term: its volume is too low.</p>
+      )}
+    </Card>
+  )
+}
+
 export function Term() {
   const { slug } = useParams()
   const { data: term, error, mutate } = useTerm(slug)
@@ -198,6 +235,9 @@ export function Term() {
           <span className="flex flex-wrap items-center gap-3">
             <span translate="no">{term.query}</span>
             <PhasePill phase={phase} />
+            {term.ticker ? (
+              <Link to={`/market?t=${term.slug}`} className="font-mono text-body font-medium text-observed hover:underline">{term.ticker}</Link>
+            ) : null}
           </span>
         }
         line={term.blurb ?? 'Searched term, pulled live from Google Trends for the Philippines.'}
@@ -232,6 +272,9 @@ export function Term() {
       </div>
       <div className="mt-6">
         <ForecastReplay key={term.slug} term={term} />
+      </div>
+      <div className="mt-6">
+        <Searched term={term} />
       </div>
       <div className="mt-6">
         <Regions term={term} />
