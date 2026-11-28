@@ -49,7 +49,7 @@ export function Library() {
     <>
       <TitleRow
         title="Library"
-        line={data ? `${data.trends.length} terms: the four set trends from the notebooks and ${data.trends.length - 4} more Filipino viral terms from 2010 to 2025.` : undefined}
+        line={data ? `${data.trends.length} terms: the four set trends from the notebooks and ${data.trends.length - 4} more Filipino viral terms from 2010 to 2026.` : undefined}
       />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <label className="w-full sm:w-[316px]">
