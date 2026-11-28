@@ -41,3 +41,29 @@ class TimesFM:
         if not np.isfinite(out).all():
             raise RuntimeError("TimesFM returned non-finite forecasts.")
         return np.clip(np.sort(out, axis=2), 0, None)
+
+
+CHRONOS = "amazon/chronos-2"
+_chronos = None
+
+
+class Chronos2:
+    """Amazon's Chronos-2 (Apache-2.0), a second zero-shot forecaster to check TimesFM against."""
+
+    name = "Chronos-2"
+
+    def predict_histories(self, histories, horizon, batch=256):
+        global _chronos
+        if _chronos is None:
+            from chronos import Chronos2Pipeline
+            _chronos = Chronos2Pipeline.from_pretrained(CHRONOS, device_map="cuda")
+        outputs = []
+        for start in range(0, len(histories), batch):
+            chunk = [np.asarray(h[-512:], dtype=np.float32)[None, :] for h in histories[start:start + batch]]
+            quantiles, _ = _chronos.predict_quantiles(chunk, prediction_length=horizon,
+                                                      quantile_levels=[0.1, 0.5, 0.9])
+            outputs.extend(q[0].float().cpu().numpy() for q in quantiles)
+        out = np.stack(outputs)
+        if not np.isfinite(out).all():
+            raise RuntimeError("Chronos-2 returned non-finite forecasts.")
+        return np.clip(np.sort(out, axis=2), 0, None)

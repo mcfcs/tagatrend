@@ -27,4 +27,44 @@ def drift(x, lookback, horizon):
     return np.repeat(point[..., None], 3, axis=2)
 
 
-BASELINES = {"Naive": naive, "Mean of last 7": mean_7, "Drift": drift}
+# Power-law decay from the window's peak, fitted in log space and anchored on the last three
+# values. Before a peak is three periods old it falls back to the last value.
+def decay_curve(x, lookback, horizon):
+    window = x[:, :lookback]
+    logs = np.log1p(100 * window)
+    point = naive(x, lookback, horizon)[..., 1]
+    steps = np.arange(1, horizon + 1)
+    for i in range(len(x)):
+        top = int(window[i].argmax())
+        age = lookback - 1 - top
+        if age < 3:
+            continue
+        t = np.log(np.arange(1, age + 2))
+        y = logs[i, top:]
+        slope = np.clip(np.polyfit(t, y, 1)[0], -3.0, 0.0)
+        anchor = logs[i, -3:].mean()
+        point[i] = np.expm1(anchor + slope * (np.log(age + 1 + steps) - np.log(age + 1))) / 100
+    return np.repeat(np.clip(point, 0, 3)[..., None], 3, axis=2)
+
+
+# Theta method (SES plus half the linear trend), the M3 competition's winner, in log space.
+def theta(x, lookback, horizon):
+    import warnings
+    from statsmodels.tsa.forecasting.theta import ThetaModel
+    logs = np.log1p(100 * x[:, :lookback].astype(float))
+    point = naive(x, lookback, horizon)[..., 1]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for i in range(len(x)):
+            if np.ptp(logs[i]) < 1e-6:
+                continue  # A flat window: the forecast is the last value.
+            try:
+                fit = ThetaModel(logs[i], period=1, deseasonalize=False).fit()
+                point[i] = np.expm1(np.asarray(fit.forecast(horizon))) / 100
+            except (ValueError, np.linalg.LinAlgError):
+                pass
+    return np.repeat(np.clip(point, 0, 3)[..., None], 3, axis=2)
+
+
+BASELINES = {"Naive": naive, "Mean of last 7": mean_7, "Drift": drift,
+             "Decay curve": decay_curve, "Theta": theta}
