@@ -10,7 +10,7 @@ SEARCH_DIR = DATA_DIR / "search"      # live searches from the website, gitignor
 MODEL_DIR = DATA_DIR / "models"       # trained global forecasters, committed
 
 GEO = "PH"
-END_DATE = "2026-10-27"  # Last complete day for this build.
+END_DATE = "2026-11-27"  # Last complete day for this build.
 BACKBONE_START = "2004-01-01"  # Google Trends' earliest date.
 
 # Google returns daily rows up to 269 days and weekly rows up to about five years.

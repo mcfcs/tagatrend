@@ -1,7 +1,8 @@
-"""The trend library: the four notebook terms plus extra Filipino viral terms.
+"""The trend library: the four notebook terms, more Filipino viral terms, and live listings.
 
 `weekly` and `daily` override the automatic windows (peak month +/- a margin) when a term
-needs a hand-picked span, as the notebook did for the original four.
+needs a hand-picked span, as the notebook did for the original four. `ticker` is the market
+symbol; `kind` is slang, meme, fad or news; `live` terms were found rising (tagatrend/discover.py).
 """
 
 CORE = [
@@ -50,13 +51,101 @@ EXTRA = [
      "blurb": "2025 slang for leaning into the energy of your thirties."},
 ]
 
+# Added 2026-11-29: more slang, the 2020 lockdown fads and news terms, including ones that fizzled.
+MORE = [
+    {"slug": "hugot", "query": "Hugot", "year": 2015, "kind": "slang",
+     "blurb": "Lines that pull out deep feelings; the 2015–16 hugot-lines craze."},
+    {"slug": "edi_wow", "query": "Edi Wow", "year": 2015, "kind": "slang",
+     "blurb": "A sarcastic “well, wow” comeback from 2015."},
+    {"slug": "omsim", "query": "Omsim", "year": 2017, "kind": "slang",
+     "blurb": "“Mismo” (exactly) reversed, another word from the 2017 reversal wave."},
+    {"slug": "sakalam", "query": "Sakalam", "year": 2017, "kind": "slang",
+     "blurb": "“Malakas” (strong) reversed, from the same 2017 wave."},
+    {"slug": "walwal", "query": "Walwal", "year": 2017, "kind": "slang",
+     "blurb": "Slang for getting wasted on a night out."},
+    {"slug": "mema", "query": "Mema", "year": 2017, "kind": "slang",
+     "blurb": "“May masabi lang”: saying something just to say something."},
+    {"slug": "shookt", "query": "Shookt", "year": 2017, "kind": "slang",
+     "blurb": "“Shocked”, respelled for comment sections."},
+    {"slug": "lods", "query": "Lods", "year": 2018, "kind": "slang",
+     "blurb": "Short for “lodi” (idol): the clipped form that outlived the reversal wave."},
+    {"slug": "mumshie", "query": "Mumshie", "year": 2019, "kind": "slang",
+     "blurb": "An affectionate “mom” for friends, big in 2019–20."},
+    {"slug": "awit", "query": "Awit", "year": 2019, "kind": "slang",
+     "blurb": "A groan of dismay; also the everyday word for “song”, so a meaning test."},
+    {"slug": "ghorl", "query": "Ghorl", "year": 2020, "kind": "slang",
+     "blurb": "“Girl”, respelled; from 2020 comment sections."},
+    {"slug": "sanaol", "query": "Sanaol", "year": 2020, "kind": "slang",
+     "blurb": "“Sana all” as one word: the sibling of Sana All and Naol."},
+    {"slug": "accla", "query": "Accla", "year": 2021, "kind": "slang",
+     "blurb": "Gay-lingo “bakla”, spread on TikTok in 2021–22."},
+    {"slug": "lutang", "query": "Lutang", "year": 2021, "kind": "slang",
+     "blurb": "“Floating”, spaced out; an older word that turned into a 2021 jab."},
+    {"slug": "yarn", "query": "Yarn", "year": 2022, "kind": "slang",
+     "blurb": "“Iyan” (that), as in “ganyan ba yarn”; also the knitting word, so a meaning test."},
+    {"slug": "ditetch", "query": "Ditetch", "year": 2022, "kind": "slang",
+     "blurb": "“Dito” (here), in TikTok spelling."},
+    {"slug": "plantita", "query": "Plantita", "year": 2020, "kind": "fad",
+     "blurb": "The lockdown plant collector (plantito, plantita): a 2020 hobby boom."},
+    {"slug": "dalgona", "query": "Dalgona", "year": 2020, "kind": "fad",
+     "blurb": "Whipped coffee in the 2020 lockdown, then Squid Game’s candy in 2021."},
+    {"slug": "ube_cheese_pandesal", "query": "Ube Cheese Pandesal", "year": 2020, "kind": "fad",
+     "blurb": "The 2020 lockdown bread fad, sold from home kitchens."},
+    {"slug": "sushi_bake", "query": "Sushi Bake", "year": 2020, "kind": "fad",
+     "blurb": "Another 2020 lockdown food fad from home kitchens."},
+    {"slug": "ayuda", "query": "Ayuda", "year": 2020, "kind": "news",
+     "blurb": "Government cash aid during the 2020 lockdowns: a news term, not slang."},
+    {"slug": "online_sabong", "query": "Online Sabong", "year": 2021, "kind": "news",
+     "blurb": "Online cockfight betting: a 2021 boom, then suspended in 2022."},
+    {"slug": "kakampink", "query": "Kakampink", "year": 2022, "kind": "news",
+     "blurb": "The pink-wearing campaign volunteers of the 2022 election."},
+]
+
+# Rising in November 2026 when the rising-searches scan found them. The blurbs come from what
+# people searched alongside them (data/processed/<slug>_related.json).
+LIVE = [
+    {"slug": "esmiringhoy", "query": "Esmiringhoy", "year": 2026, "live": True,
+     "blurb": "A November 2026 newcomer, found by the rising-searches scan."},
+    {"slug": "peemak", "query": "Peemak", "year": 2026, "live": True,
+     "blurb": "A November 2026 newcomer, found by the rising-searches scan."},
+    {"slug": "badap", "query": "Badap", "year": 2026, "live": True,
+     "blurb": "A November 2026 newcomer, found by the rising-searches scan."},
+]
+
+MEMES = {"pabebe_girls", "never_grow_old", "fox_silica", "aldub", "what_haffen_vella"}
+TICKERS = {
+    "sana_all": "SANA", "pabebe_girls": "PBBE", "never_grow_old": "NGO", "fox_silica": "FOXS",
+    "jejemon": "JEJE", "aldub": "ALDB", "pak_ganern": "PAKG", "lodi": "LODI", "petmalu": "PTML",
+    "werpa": "WRPA", "naol": "NAOL", "budol": "BUDL", "marites": "MRTS", "dasurv": "DSRV",
+    "forda": "FRDA", "charot": "CHRT", "what_haffen_vella": "VELA", "trentahin": "TRNT",
+    "hugot": "HUGT", "edi_wow": "EDIW", "omsim": "OMSM", "sakalam": "SKLM", "walwal": "WLWL",
+    "mema": "MEMA", "shookt": "SHKT", "lods": "LODS", "mumshie": "MUMS", "awit": "AWIT",
+    "ghorl": "GHRL", "sanaol": "SNOL", "accla": "ACCL", "lutang": "LTNG", "yarn": "YARN",
+    "ditetch": "DTCH", "plantita": "PLNT", "dalgona": "DLGN", "ube_cheese_pandesal": "UBE",
+    "sushi_bake": "SUSH", "ayuda": "AYDA", "online_sabong": "SBNG", "kakampink": "PINK",
+    "esmiringhoy": "ESMR", "peemak": "PEEM", "badap": "BDAP",
+}
+
 for entry in CORE:
     entry["group"] = "core"
-for entry in EXTRA:
+for entry in EXTRA + MORE + LIVE:
     entry["group"] = "extra"
 
-TRENDS = CORE + EXTRA
+TRENDS = CORE + EXTRA + MORE + LIVE
+for entry in TRENDS:
+    entry.setdefault("kind", "meme" if entry["slug"] in MEMES else "slang")
+    entry.setdefault("live", False)
+    entry["ticker"] = TICKERS[entry["slug"]]
 BY_SLUG = {entry["slug"]: entry for entry in TRENDS}
+
+
+# A market symbol for a searched term: up to four letters, the initial and then consonants.
+def make_ticker(query):
+    letters = [ch for ch in query.upper() if ch.isalpha()]
+    if len(letters) <= 4:
+        return "".join(letters) or "TERM"
+    rest = [ch for ch in letters[1:] if ch not in "AEIOU"]
+    return (letters[0] + "".join(rest))[:4] if len(rest) >= 3 else "".join(letters[:4])
 
 
 # A filesystem-safe slug for a free-text search term.

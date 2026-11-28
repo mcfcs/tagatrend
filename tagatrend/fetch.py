@@ -51,9 +51,9 @@ def _session():
     return _client
 
 
-# Ask Google Trends for one query and window. kind="time" is interest over time,
-# kind="region" is interest by subregion. Backs off on HTTP 429.
-def request_trends(query, window, kind, retries=len(BACKOFF_SECONDS) + 1):
+# Run one Google request for up to five queries sharing a scale, backing off on HTTP 429.
+# `read(client)` turns the built payload into the result.
+def _request(queries, window, read, label, retries=len(BACKOFF_SECONDS) + 1):
     global _client
     if not PYTRENDS_AVAILABLE:
         raise TrendsError("pytrends is not installed")
@@ -61,15 +61,8 @@ def request_trends(query, window, kind, retries=len(BACKOFF_SECONDS) + 1):
         _throttle()
         try:
             client = _session()
-            client.build_payload([query], timeframe=window, geo=GEO)
-            if kind == "time":
-                frame = client.interest_over_time()
-            else:
-                frame = client.interest_by_region(resolution="REGION", inc_low_vol=True,
-                                                  inc_geo_code=False)
-            if frame.empty:
-                raise TrendsError("Google returned no data")
-            return frame
+            client.build_payload(list(queries), timeframe=window, geo=GEO)
+            return read(client)
         except TrendsError:
             raise
         except Exception as error:
@@ -80,8 +73,48 @@ def request_trends(query, window, kind, retries=len(BACKOFF_SECONDS) + 1):
                 print(f"  rate limited; retrying in {delay}s")
                 time.sleep(delay)
                 continue
-            raise TrendsError(f"{query} {window} {kind}: {error}") from error
-    raise TrendsError(f"{query} {window}: still rate limited")
+            raise TrendsError(f"{label} {window}: {error}") from error
+    raise TrendsError(f"{label} {window}: still rate limited")
+
+
+def _nonempty(frame):
+    if frame.empty:
+        raise TrendsError("Google returned no data")
+    return frame
+
+
+# Ask Google Trends for one query and window. kind="time" is interest over time,
+# kind="region" is interest by subregion.
+def request_trends(query, window, kind):
+    if kind == "time":
+        read = lambda c: _nonempty(c.interest_over_time())  # noqa: E731
+    else:
+        read = lambda c: _nonempty(c.interest_by_region(  # noqa: E731
+            resolution="REGION", inc_low_vol=True, inc_geo_code=False))
+    return _request([query], window, read, f"{query} {kind}")
+
+
+# Interest over time for up to five queries on one shared scale (columns are the queries).
+def request_batch(queries, window):
+    if not 1 <= len(queries) <= 5:
+        raise ValueError("Google compares one to five queries at a time.")
+    return _request(queries, window, lambda c: _nonempty(c.interest_over_time()),
+                    "+".join(queries))
+
+
+# What else people searched with a query in a window: {"top": [[query, value]], "rising": [...]}.
+# "top" values are 0-100 relative; "rising" values are percent growth (Google's "Breakout" is
+# returned as a large number). Either list is empty when Google has too little data.
+def request_related(query, window):
+    def read(client):
+        result = client.related_queries().get(query) or {}
+        out = {}
+        for key in ("top", "rising"):
+            frame = result.get(key)
+            out[key] = [] if frame is None else [[str(q), int(v)] for q, v in
+                                                  zip(frame["query"], frame["value"])]
+        return out
+    return _request([query], window, read, f"{query} related")
 
 
 # Get one query/window/kind from the cache when its metadata matches, else from Google.

@@ -15,7 +15,7 @@ from .models.analog import AnalogKNN
 from .models.global_models import from_log, to_log
 from .series import read_series
 
-WAVES = [{"lodi", "petmalu", "werpa"}, {"sana_all", "naol"}]
+WAVES = [{"lodi", "petmalu", "werpa", "omsim", "sakalam", "lods"}, {"sana_all", "naol", "sanaol"}]
 ACTIVE_FLOOR = 0.1  # An origin is scored if its window or its future reaches 10% of the peak so far.
 BAND_TARGET = 0.8  # The q10-q90 band should hold 80% of outcomes.
 

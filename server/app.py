@@ -23,7 +23,7 @@ app.json.sort_keys = False  # Regions and models arrive ranked; keep that order.
 
 # Recompute the library only when a processed file changes.
 def _stamp():
-    files = list(PROCESSED_DIR.glob("*.csv"))
+    files = list(PROCESSED_DIR.glob("*.csv")) + list(PROCESSED_DIR.glob("*_related.json"))
     return max((f.stat().st_mtime for f in files), default=0), len(files)
 
 
@@ -71,6 +71,36 @@ def forecast(slug, freq):
     return jsonify(result)
 
 
+@app.get("/api/trends/<slug>/related")
+def related(slug):
+    report = service.related_report(slug)
+    if report is None:
+        abort(404, description=f"No meaning check for {slug} yet.")
+    return jsonify(report)
+
+
+# The market board. In production a stale board (over 20 hours old) starts a background refresh;
+# the response says so and the page polls until the new board lands.
+@app.get("/api/market")
+def market_board():
+    if app.config.get("MARKET_AUTO"):
+        service.MARKET.start()
+    board = service.market.load_board()
+    if board is None and not service.MARKET.running:
+        abort(404, description="No market board yet. Run scripts/refresh_market.py.")
+    return jsonify({"board": board, "refreshing": service.MARKET.running, "error": service.MARKET.error,
+                    "age_hours": service.MARKET.age_hours()})
+
+
+@app.post("/api/market/refresh")
+def market_refresh():
+    age = service.MARKET.age_hours()
+    if age is not None and age < 1:
+        abort(429, description="The board was refreshed less than an hour ago.")
+    started = service.MARKET.start(force=True)
+    return jsonify({"started": started, "refreshing": service.MARKET.running})
+
+
 @app.get("/api/models")
 def models():
     return jsonify(service.model_report())
@@ -101,6 +131,7 @@ def docs():
 @app.errorhandler(400)
 @app.errorhandler(404)
 @app.errorhandler(422)
+@app.errorhandler(429)
 def error(err):
     if request.path.startswith("/api/"):
         return jsonify({"error": err.description}), err.code
@@ -125,8 +156,10 @@ if __name__ == "__main__":
     parser.add_argument("--host", action="append", help="Address to bind; repeat for several (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--prod", action="store_true", help="Serve with waitress instead of Flask's dev server")
+    parser.add_argument("--no-market", action="store_true", help="Do not refresh the market board from Google")
     args = parser.parse_args()
     hosts = args.host or ["127.0.0.1"]
+    app.config["MARKET_AUTO"] = args.prod and not args.no_market
     if args.prod:
         from waitress import serve
 

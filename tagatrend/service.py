@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import analysis
-from .catalog import BY_SLUG, TRENDS, slugify
+from . import analysis, market
+from .catalog import BY_SLUG, TRENDS, make_ticker, slugify
 from .config import END_DATE, MODEL_DIR, PROCESSED_DIR, SEARCH_DIR
 from .features import QUANTILES, SETTINGS, mask_censored_zeros, origin_features
 from .fetch import TrendsError
@@ -59,7 +59,9 @@ def library():
         monthly = series["monthly"]
         rows.append({
             "slug": entry["slug"], "query": entry["query"], "group": entry["group"],
-            "year": entry["year"], "blurb": entry["blurb"],
+            "year": entry["year"], "blurb": entry["blurb"], "ticker": entry["ticker"],
+            "kind": entry["kind"], "live": entry["live"],
+            "drifted": bool((read_json(PROCESSED_DIR / f"{entry['slug']}_related.json") or {}).get("drifted")),
             "phase": summary["phase"], "shape": summary["shape"], "lifecycle": summary["lifecycle"],
             "peak_month": summary.get("peak_month"), "resolutions": [f for f in FREQS if series[f] is not None],
             # Yearly means of the monthly backbone: enough for a small overview strip.
@@ -90,6 +92,8 @@ def term_payload(slug):
         "summary": analysis.summarize(series, END_DATE), "regions": regions, "meta": meta,
         "replay": {freq: (MODEL_DIR / freq / "backtest" / f"{slug}.json").exists()
                    for freq in ("daily", "weekly")},
+        "related": read_json(directory / f"{slug}_related.json"),
+        "ticker": entry.get("ticker"), "kind": entry.get("kind"),
         "end_date": END_DATE,
     }
 
@@ -229,3 +233,84 @@ def searched_terms():
         entry = json.loads(path.read_text(encoding="utf-8"))
         rows.append({"slug": entry["slug"], "query": entry["query"]})
     return rows
+
+
+# ---------------------------------------------------------------- meaning check and market
+
+def related_report(slug):
+    directory, _ = locate(slug)
+    return None if directory is None else read_json(directory / f"{slug}_related.json")
+
+
+# Every listed ticker: the catalog, then terms searched on the site (with generated symbols).
+def market_entries():
+    entries = [dict(e) for e in TRENDS]
+    taken = {e["ticker"] for e in entries}
+    for row in searched_terms():
+        ticker = make_ticker(row["query"])
+        while ticker in taken:
+            ticker = ticker[:3] + chr(ord(ticker[-1]) % 26 + 65)
+        taken.add(ticker)
+        entries.append({**row, "ticker": ticker, "group": "search", "kind": None, "live": False})
+    return entries
+
+
+# Pull the live board, forecast every trading ticker and write data/processed/market/board.json.
+# league=True also re-pulls the whole-history league table (about 15 more requests).
+def refresh_market(league=False, discover=True, forecast=True, log=print):
+    from . import discover as discover_mod
+    entries = market_entries()
+    frame = market.pull_live(entries, log=log)
+    frame.round(3).to_csv(market.MARKET_DIR / "live.csv")
+    league_path = market.MARKET_DIR / "league.json"
+    if league or not league_path.exists():
+        table = market.league_table(market.pull_league([e for e in entries if e["group"] != "search"], log=log))
+        league_path.write_text(json.dumps(table, indent=2), encoding="utf-8")
+    previous = market.load_board() or {}
+    discoveries = discover_mod.scan(log=log) if discover else previous.get("discoveries", [])
+    related = {e["slug"]: related_report(e["slug"]) or {} for e in entries}
+    board = market.build_board(frame, entries, league=read_json(league_path), related=related,
+                               discoveries=discoveries)
+    if forecast:
+        found = market.targets(frame, board["tickers"], FORECASTER, log=log)
+        for row in board["tickers"]:
+            row["forecast"] = found.get(row["slug"])
+    market.save_board(board)
+    return board
+
+
+class MarketRefresh:
+    """Refreshes the board in a background thread, at most once per `min_hours`."""
+
+    def __init__(self, min_hours=20):
+        self.min_hours = min_hours
+        self.running = False
+        self.error = None
+        self._lock = threading.Lock()
+
+    def age_hours(self):
+        board = market.load_board()
+        if not board:
+            return None
+        built = pd.Timestamp(board["built_utc"])
+        return (pd.Timestamp.now(tz="UTC") - built).total_seconds() / 3600
+
+    def start(self, force=False):
+        age = self.age_hours()
+        with self._lock:
+            if self.running or (not force and age is not None and age < self.min_hours):
+                return False
+            self.running, self.error = True, None
+        threading.Thread(target=self._run, daemon=True).start()
+        return True
+
+    def _run(self):
+        try:
+            refresh_market(log=lambda m: print(f"market: {m}", flush=True))
+        except Exception as error:
+            self.error = f"{type(error).__name__}: {error}"
+        finally:
+            self.running = False
+
+
+MARKET = MarketRefresh()
