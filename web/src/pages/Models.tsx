@@ -6,7 +6,7 @@ import { Bar, Card, ErrorNote, KpiStrip, Segmented } from '../components/ui'
 import { useLibrary, useModels, type ForecastFreq, type SummaryRow } from '../lib/api'
 import { formatNumber, formatSigned } from '../lib/format'
 
-const ORDER = ['Ensemble', 'TimesFM', 'XGBoost', 'MLP', 'Drift', 'Mean of last 7', 'Naive']
+const ORDER = ['Ensemble', 'TimesFM', 'Chronos-2', 'XGBoost', 'MLP', 'Analog (k-NN)', 'Theta', 'Decay curve', 'Drift', 'Mean of last 7', 'Naive']
 const PHASES = ['Rise', 'Peak', 'Decay']
 
 const byOrder = (a: SummaryRow, b: SummaryRow) => ORDER.indexOf(a.model) - ORDER.indexOf(b.model)

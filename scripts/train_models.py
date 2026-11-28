@@ -1,7 +1,7 @@
 """Backtest every forecaster, then train the production global models on all terms.
 
     python scripts/train_models.py              # daily and weekly, with TimesFM
-    python scripts/train_models.py --no-timesfm
+    python scripts/train_models.py --no-timesfm --no-chronos
 
 Writes data/models/<freq>/: metrics.json, backtest/<slug>.json (replay forecasts for the
 website), xgb.ubj and mlp.pt (trained on every term) and meta.json.
@@ -13,17 +13,21 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tagatrend.config import MODEL_DIR  # noqa: E402
-from tagatrend.evaluate import backtest, ensemble_weights, pooled_split, score, summary  # noqa: E402
+from tagatrend.evaluate import (backtest, ensemble_weights, pooled_split, score, summary,  # noqa: E402
+                                uncertainty)
 from tagatrend.features import EXTRA_FEATURES, QUANTILES, SETTINGS  # noqa: E402
 from tagatrend.models import GlobalMLP, GlobalXGB, require_cuda  # noqa: E402
 
 REPLAY_STRIDE = {"daily": 7, "weekly": 2}
 REPLAY_MODELS = ["Ensemble", "XGBoost", "MLP", "TimesFM", "Naive"]
+PAIRS = [("Ensemble", "TimesFM"), ("Ensemble", "Chronos-2"), ("TimesFM", "Chronos-2"),
+         ("Ensemble", "Analog (k-NN)"), ("Ensemble", "Decay curve"), ("XGBoost", "MLP")]
 
 
 def records(table):
@@ -37,12 +41,12 @@ def bucket(h, freq):
     return "1-4 weeks" if h <= 4 else "5-8 weeks" if h <= 8 else "9-12 weeks"
 
 
-def run(freq, use_timesfm):
+def run(freq, use_timesfm, use_chronos):
     out = MODEL_DIR / freq
     (out / "backtest").mkdir(parents=True, exist_ok=True)
     cfg = SETTINGS[freq]
     started = time.time()
-    data, predictions, folds = backtest(freq, use_timesfm=use_timesfm)
+    data, predictions, folds = backtest(freq, use_timesfm=use_timesfm, use_chronos=use_chronos)
     scores = score(data, predictions, freq)
     scores["bucket"] = [bucket(h, freq) for h in scores["h"]]
 
@@ -56,6 +60,9 @@ def run(freq, use_timesfm):
         "by_trend": records(summary(scores, ["trend"])),
         "folds": folds,
     }
+    metrics["uncertainty"], metrics["pairs"] = uncertainty(scores, pairs=PAIRS)
+    metrics["uncertainty"] = records(pd.DataFrame(metrics["uncertainty"]))
+    metrics["pairs"] = records(pd.DataFrame(metrics["pairs"]))
     (out / "metrics.json").write_text(json.dumps(metrics, indent=1), encoding="utf-8")
 
     # Out-of-fold forecasts from a subset of origins, for the website's replay slider.
@@ -83,11 +90,13 @@ def run(freq, use_timesfm):
     if use_timesfm:
         val["TimesFM"] = np.stack([predictions[s]["TimesFM"][i] for s, i in iv])
     weights, val_errors = ensemble_weights(val, yv, sv)
+    factor = float(np.median([f["band_factor"] for f in folds]))
     meta = {"freq": freq, "lookback": cfg["lookback"], "horizon": cfg["horizon"],
             "quantiles": list(QUANTILES), "features": [f"lag_{i}" for i in range(cfg["lookback"], 0, -1)] + EXTRA_FEATURES,
             "trained_on": sorted(data), "train_origins": int(len(xt)), "val_origins": int(len(xv)),
             "xgb_best_iteration": int(xgb_model.booster.best_iteration),
             "timesfm": use_timesfm, "ensemble_weights": weights, "val_mae_index": val_errors,
+            "band_factor": factor,
             "gpu": torch.cuda.get_device_name(0),
             "seconds": round(time.time() - started, 1)}
     (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
@@ -98,10 +107,11 @@ def run(freq, use_timesfm):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-timesfm", action="store_true")
+    parser.add_argument("--no-chronos", action="store_true")
     parser.add_argument("--freq", choices=["daily", "weekly"], nargs="*", default=["daily", "weekly"])
     args = parser.parse_args()
     require_cuda()
     for freq in args.freq:
-        run(freq, not args.no_timesfm)
+        run(freq, not args.no_timesfm, not args.no_chronos)
     from write_results import main as write_results
     write_results()

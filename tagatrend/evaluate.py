@@ -11,10 +11,13 @@ import pandas as pd
 from .catalog import TRENDS
 from .features import SETTINGS, make_origins, origin_histories
 from .models import BASELINES, GlobalMLP, GlobalXGB
+from .models.analog import AnalogKNN
+from .models.global_models import from_log, to_log
 from .series import read_series
 
 WAVES = [{"lodi", "petmalu", "werpa"}, {"sana_all", "naol"}]
 ACTIVE_FLOOR = 0.1  # An origin is scored if its window or its future reaches 10% of the peak so far.
+BAND_TARGET = 0.8  # The q10-q90 band should hold 80% of outcomes.
 
 
 # Which terms are held out together with `slug`.
@@ -75,6 +78,32 @@ def weighted(predictions, weights):
     return sum(predictions[n] * (weights[n] / total) for n in names)
 
 
+# Rows that are scored: the window or the future reaches ACTIVE_FLOOR of the peak so far.
+def active_rows(x, y, lookback):
+    return (x[:, :lookback].max(axis=1) >= ACTIVE_FLOOR) | (np.nanmax(np.nan_to_num(y), axis=1) >= ACTIVE_FLOOR)
+
+
+# Stretch (or shrink) each band around its median by `factor`, in log space so it stays positive.
+def scale_bands(q, factor):
+    logs = to_log(q)
+    mid = logs[..., 1:2]
+    return np.sort(np.clip(from_log(mid + factor * (logs - mid)), 0, None), axis=-1)
+
+
+# The band factor that makes coverage closest to 80% on the scored rows of the given forecasts.
+def band_factor(q, y, x, lookback):
+    rows = active_rows(x, y, lookback)
+    q, y = q[rows], y[rows]
+    finite = np.isfinite(y)
+    best, gap = 1.0, np.inf
+    for factor in np.linspace(0.5, 4.0, 71):
+        b = scale_bands(q, factor)
+        coverage = ((y >= b[..., 0]) & (y <= b[..., 2]))[finite].mean()
+        if abs(coverage - BAND_TARGET) < gap:
+            best, gap = float(factor), abs(coverage - BAND_TARGET)
+    return best
+
+
 # Lifecycle phase of each origin relative to the term's eventual peak (scoring labels only).
 def phase_labels(dates, series, freq):
     peak = series.idxmax()
@@ -85,7 +114,7 @@ def phase_labels(dates, series, freq):
 
 # Out-of-fold quantile forecasts for every model, plus TimesFM zero-shot if requested.
 # The ensemble for each held-out group is weighted by validation error on the other terms.
-def backtest(freq, use_timesfm=True, log=print):
+def backtest(freq, use_timesfm=True, use_chronos=True, log=print):
     cfg = SETTINGS[freq]
     lookback, horizon = cfg["lookback"], cfg["horizon"]
     data = load_origins(freq)
@@ -102,6 +131,12 @@ def backtest(freq, use_timesfm=True, log=print):
         for slug, origins in data.items():
             predictions[slug]["TimesFM"] = foundation.predict_histories(origin_histories(origins), horizon)
         log(f"[{freq}] TimesFM zero-shot done")
+    if use_chronos:
+        from .models.foundation import Chronos2
+        chronos = Chronos2()
+        for slug, origins in data.items():
+            predictions[slug]["Chronos-2"] = chronos.predict_histories(origin_histories(origins), horizon)
+        log(f"[{freq}] Chronos-2 zero-shot done")
 
     groups = sorted({group_of(slug) & set(data) for slug in data}, key=lambda g: sorted(g))
     for group in groups:
@@ -114,13 +149,34 @@ def backtest(freq, use_timesfm=True, log=print):
             val[model.name] = model.predict(xv)
             for slug in group:
                 predictions[slug][model.name] = model.predict(data[slug]["x"])
+        analog = AnalogKNN(horizon, lookback).fit(xt, yt, xv, yv)
+        for slug in group:
+            predictions[slug][analog.name] = analog.predict(data[slug]["x"])
         if use_timesfm:
             val["TimesFM"] = np.stack([predictions[s]["TimesFM"][i] for s, i in iv])
         weights, errors = ensemble_weights(val, yv, sv)
         folds.append({"held_out": sorted(group), "weights": weights, "val_mae_index": errors})
         for slug in group:
             predictions[slug]["Ensemble"] = weighted(predictions[slug], weights)
+
+    # Cross-conformal bands: each group's ensemble band is widened by the factor that gives 80%
+    # coverage on every *other* group's held-out forecasts. Validation rows inside the training
+    # terms are mostly quiet late tails, so they understate how wrong a forecast for a new term is.
+    for fold, group in zip(folds, groups):
+        others = [slug for slug in data if slug not in group]
+        fold["band_factor"] = pooled_band_factor(data, predictions, others, lookback)
+    for fold, group in zip(folds, groups):
+        for slug in group:
+            predictions[slug]["Ensemble"] = scale_bands(predictions[slug]["Ensemble"], fold["band_factor"])
     return data, predictions, folds
+
+
+# One band factor from the held-out ensemble forecasts of `slugs` (before any widening).
+def pooled_band_factor(data, predictions, slugs, lookback):
+    q = np.concatenate([predictions[s]["Ensemble"] for s in slugs])
+    y = np.concatenate([data[s]["y"] for s in slugs])
+    x = np.concatenate([data[s]["x"] for s in slugs])
+    return band_factor(q, y, x, lookback)
 
 
 # Long table of absolute errors: one row per (term, origin, horizon, model).
@@ -130,8 +186,7 @@ def score(data, predictions, freq):
     horizon = SETTINGS[freq]["horizon"]
     for slug, origins in data.items():
         y, scale = origins["y"], origins["scale"]
-        window_max = origins["x"][:, :SETTINGS[freq]["lookback"]].max(axis=1)
-        active = (window_max >= ACTIVE_FLOOR) | (np.nanmax(np.nan_to_num(y), axis=1) >= ACTIVE_FLOOR)
+        active = active_rows(origins["x"], y, SETTINGS[freq]["lookback"])
         phases = phase_labels(origins["dates"], origins["series"], freq)
         for name, q in predictions[slug].items():
             error = np.abs(q[..., 1] - y)
@@ -159,3 +214,54 @@ def summary(scores, by=()):
     table = table.merge(naive, on=by) if by else table.assign(naive=float(naive["naive"].iloc[0]))
     table["skill_pct"] = 100 * (1 - table["mae_index"] / table.pop("naive"))
     return table
+
+
+# How sure are the skill numbers? Resample whole terms (siblings from one wave together) with
+# replacement and recompute pooled skill, overall and per phase. Also compares pairs of models:
+# the skill gap with its interval, and on how many terms the first model has the lower error.
+def uncertainty(scores, reps=2000, seed=0, pairs=()):
+    rng = np.random.default_rng(seed)
+    trends = sorted(scores["trend"].unique())
+    clusters = sorted({group_of(t) & set(trends) for t in trends}, key=lambda g: sorted(g))
+    index = {t: i for i, t in enumerate(trends)}
+    draws = np.zeros((reps, len(trends)))
+    for r in range(reps):
+        for c in rng.integers(0, len(clusters), len(clusters)):
+            for t in clusters[c]:
+                draws[r, index[t]] += 1
+
+    def sums(frame):
+        table = frame.pivot_table(index="model", columns="trend", values="error_index", aggfunc="sum")
+        return table.reindex(columns=trends).fillna(0.0)
+
+    rows, pair_rows = [], []
+    for phase in ("All", "Rise", "Peak", "Decay"):
+        frame = scores if phase == "All" else scores[scores["phase"] == phase]
+        if frame.empty:
+            continue
+        table = sums(frame)
+        naive = draws @ table.loc["Naive"].to_numpy()
+        skill = {}
+        for model in table.index:
+            point = 100 * (1 - table.loc[model].sum() / table.loc["Naive"].sum())
+            skill[model] = 100 * (1 - (draws @ table.loc[model].to_numpy()) / naive)
+            low, high = np.nanpercentile(skill[model], [2.5, 97.5])
+            rows.append({"model": model, "phase": phase, "skill_pct": point,
+                         "ci_low": float(low), "ci_high": float(high)})
+        if phase != "All":
+            continue
+        per_term = frame.groupby(["model", "trend"])["error_index"].mean().unstack()
+        for model in table.index:
+            term_skill = 100 * (1 - per_term.loc[model] / per_term.loc["Naive"])
+            rows_all = [r for r in rows if r["model"] == model and r["phase"] == "All"][0]
+            rows_all.update({"macro_mean": float(term_skill.mean()), "macro_median": float(term_skill.median()),
+                             "terms_beating_naive": int((term_skill > 0).sum()), "terms": len(term_skill)})
+        for a, b in pairs:
+            if a not in table.index or b not in table.index:
+                continue
+            gap = skill[a] - skill[b]
+            low, high = np.nanpercentile(gap, [2.5, 97.5])
+            point = 100 * (table.loc[b].sum() - table.loc[a].sum()) / table.loc["Naive"].sum()
+            pair_rows.append({"a": a, "b": b, "gap_pct": float(point), "ci_low": float(low), "ci_high": float(high),
+                              "a_wins": int((per_term.loc[a] < per_term.loc[b]).sum()), "terms": len(trends)})
+    return rows, pair_rows

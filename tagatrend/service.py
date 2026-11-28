@@ -17,7 +17,7 @@ from .catalog import BY_SLUG, TRENDS, slugify
 from .config import END_DATE, MODEL_DIR, PROCESSED_DIR, SEARCH_DIR
 from .features import QUANTILES, SETTINGS, mask_censored_zeros, origin_features
 from .fetch import TrendsError
-from .evaluate import weighted
+from .evaluate import scale_bands, weighted
 from .series import build_term, read_series
 
 FREQS = ("monthly", "weekly", "daily")
@@ -102,6 +102,7 @@ class Forecaster:
     def __init__(self):
         self._models = {}
         self._weights = {}
+        self._band = {}
         self._lock = threading.Lock()
         self.timesfm_error = None
 
@@ -120,6 +121,7 @@ class Forecaster:
                 }
                 meta = read_json(folder / "meta.json") or {}
                 self._weights[freq] = meta.get("ensemble_weights") or {"XGBoost": 1, "MLP": 1, "TimesFM": 1}
+                self._band[freq] = meta.get("band_factor", 1.0)
             return self._models[freq]
 
     # Forecast the next horizon from the last observed value on or before `origin`.
@@ -141,7 +143,7 @@ class Forecaster:
                 outputs["TimesFM"] = TimesFM().predict_histories([history], cfg["horizon"])[0]
             except Exception as error:  # TimesFM is optional at serve time.
                 self.timesfm_error = str(error)
-        outputs["Ensemble"] = weighted(outputs, self._weights[freq])
+        outputs["Ensemble"] = scale_bands(weighted(outputs, self._weights[freq]), self._band[freq])
         step = pd.Timedelta(days=cfg["step_days"])
         dates = [f"{clean.index[-1] + step * (h + 1):%Y-%m-%d}" for h in range(cfg["horizon"])]
         return {
